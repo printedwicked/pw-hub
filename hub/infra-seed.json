@@ -1,0 +1,7 @@
+{
+  "_note": "Loaded once by `hub.py infra-bootstrap infra-seed.json`; existing keys are skipped. Declare here what no inventory can see (e.g. a cloud firewall rule), then keep it current with infra_record. Keys are <kind>:<host>:<name>.",
+  "resources": [
+    {"key": "port:server:tcp/8789", "purpose": "PW Hub API and MCP connector (localhost unless you expose it)"},
+    {"key": "port:server:tcp/8790", "purpose": "PW Hub control panel (localhost unless you expose it)"}
+  ]
+}

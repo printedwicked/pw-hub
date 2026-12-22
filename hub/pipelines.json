@@ -1,0 +1,11 @@
+{
+  "pipelines": [
+    {
+      "name": "claude-export",
+      "about": "Drop a claude.ai data export (zip or conversations.json) in <data dir>/inbox/claude-export; every chat is routed into a thread, then the file moves to done/",
+      "every_minutes": 5,
+      "as_source": "claude-chat",
+      "source": {"type": "claude_export", "inbox": ""}
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+/*
+  Waiting-on-you alarm styles (cp-alert.js adds .cr-alert to #cp). Steady colour under reduced motion.
+*/
+@property --cr-sweep { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* the Waiting card: a yellow light runs round its border, the card breathes */
+.cr-alert #t-waiting {
+  position: relative; border-color: transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(from var(--cr-sweep), #facc1522 0deg, #facc15 60deg, #facc1522 120deg, #facc1522 360deg) border-box;
+  border: 2px solid transparent;
+  animation: cr-sweep 2.4s linear infinite, cr-breathe 2.4s ease-in-out infinite;
+}
+.cr-alert #t-waiting > .lbl { color: var(--y); }
+.cr-alert #t-waiting .wcard.job {
+  border-color: #facc1599; box-shadow: inset 3px 0 0 var(--y);
+  animation: cr-card 1.6s ease-in-out infinite;
+}
+
+/* the whole window: a soft yellow glow pulses round the edge */
+.cr-alert::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+  box-shadow: inset 0 0 0 3px #facc15aa, inset 0 0 60px 6px #facc1540;
+  animation: cr-edge 1.8s ease-in-out infinite;
+}
+
+/* header: a yellow bar along the bottom, the Waiting badge bounces */
+.cr-alert .cr-head { border-bottom-color: var(--y); box-shadow: 0 2px 0 0 var(--y); animation: cr-headbar 1.8s ease-in-out infinite; }
+.cr-alert .cr-tabs .badge { animation: cr-bounce 1.2s ease-in-out infinite; }
+
+@keyframes cr-sweep  { to { --cr-sweep: 360deg; } }
+@keyframes cr-breathe { 0%, 100% { box-shadow: 0 0 0 0 #facc1500; } 50% { box-shadow: 0 0 28px 2px #facc1555; } }
+@keyframes cr-card   { 0%, 100% { background: #0b0b0d; } 50% { background: #1d1a08; } }
+@keyframes cr-edge   { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes cr-headbar { 0%, 100% { box-shadow: 0 2px 0 0 #facc1544; } 50% { box-shadow: 0 2px 10px 0 #facc15; } }
+@keyframes cr-bounce { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-3px) scale(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-alert #t-waiting, .cr-alert #t-waiting .wcard.job, .cr-alert::after, .cr-alert .cr-head, .cr-alert .cr-tabs .badge { animation: none; }
+  .cr-alert #t-waiting { border: 2px solid var(--y); background: var(--card); }
+  .cr-alert #t-waiting .wcard.job { background: #1d1a08; }
+  .cr-alert::after { opacity: .8; }
+}

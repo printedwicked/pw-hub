@@ -1,0 +1,10 @@
+{
+  "about": "Starter threads, one per ongoing area, so routing has somewhere to land on day one. Replace these with your own areas (hub.py seed loads this file once, into an empty database).",
+  "threads": [
+    {"area": "hub", "title": "PW Hub", "summary": "This hub itself: routing, jobs, the worker, the panel, settings.", "aliases": ["hub"]},
+    {"area": "website", "title": "Website", "summary": "A personal website: pages, styling, deploys, content updates.", "aliases": ["site", "blog"]},
+    {"area": "homelab", "title": "Home lab", "summary": "Servers at home: containers, backups, updates, network and DNS.", "aliases": ["server", "lab"]},
+    {"area": "scripts", "title": "Scripts and tools", "summary": "Small command-line tools and automation scripts.", "aliases": ["cli", "tools"]},
+    {"area": "notes", "title": "Notes and docs", "summary": "Writing, documentation and reference notes.", "aliases": ["docs"]}
+  ]
+}

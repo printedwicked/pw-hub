@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install the hub's packages
+        run: pip install -r hub/requirements.txt
+      - name: Syntax
+        run: |
+          python -m py_compile pwhub.py hub/*.py worker/*.py hub/tests/*.py
+          for f in panel/*.php panel/includes/*/*.php; do php -l "$f"; done
+          for f in panel/*.js; do node --check "$f"; done
+          bash -n worker/install-worker.sh
+      - name: Tests (generic defaults)
+        run: |
+          for t in hub/tests/test_*.py; do echo "== $t"; python "$t"; done
+      - name: Setup wizard and doctor, non-interactive
+        run: |
+          python pwhub.py setup --yes --owner "CI" --timezone UTC --public-url "" --worker-name workstation --claude subscription
+          python pwhub.py start
+          sleep 3
+          python pwhub.py doctor || true
+          python pwhub.py stop
+      - name: Compose file
+        run: docker compose config -q

@@ -1,0 +1,11 @@
+{
+  "about": "The short tag each starter thread carries: the [Tag] at the front of a chat title. Matched to threads by title once, when a thread has no tag yet; a thread not listed gets one made from its title.",
+  "tags": [
+    {"title": "PW Hub", "tag": "Hub", "aliases": []},
+    {"title": "Website", "tag": "Site", "aliases": ["Blog"]},
+    {"title": "Home lab", "tag": "Lab", "aliases": []},
+    {"title": "Scripts and tools", "tag": "Tools", "aliases": []},
+    {"title": "Notes and docs", "tag": "Docs", "aliases": []},
+    {"title": "Misc", "tag": "Misc", "aliases": []}
+  ]
+}

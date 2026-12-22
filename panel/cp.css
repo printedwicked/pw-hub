@@ -1,0 +1,1869 @@
+/*
+  PW Hub control panel styles: monochrome on black; colour is status only (LEDs, bars, approval tags).
+*/
+
+@font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(fonts/barlow-400.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(fonts/barlow-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-display: swap; src: url(fonts/barlow-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; font-display: swap; src: url(fonts/barlow-condensed-500.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600.woff2) format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-display: swap; src: url(fonts/plex-mono-400.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-display: swap; src: url(fonts/plex-mono-500.woff2) format("woff2"); }
+
+:root {
+  --bg: #0a0a0b; --card: #0e0e10; --line: #26262a; --line2: #34343a;
+  --fg: #ececee; --fg2: #c4c4ca; --mut: #9a9aa3;          /* --mut on --card ≈ 7:1 */
+  --g: #22e07a; --y: #facc15; --r: #ef4444; --grey: #4a4a52;
+  --t-dns: #7dd3fc; --t-fw: #fb923c; --t-job: #facc15; --t-ex: #c4b5fd;
+  --ui: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cond: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r6: 6px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--ui); }
+a { color: inherit; }
+[hidden] { display: none !important; }
+.muted { color: var(--mut); }
+.bad { color: var(--r); }
+.mono { font-family: var(--mono); }
+button, select, textarea, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.lbl { font: 600 .82rem/1 var(--cond); text-transform: uppercase; letter-spacing: .16em; color: var(--mut); margin: 0 0 .9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r6); padding: 1rem 1.1rem; min-width: 0; }
+.card-h { display: flex; align-items: baseline; gap: .6rem; }
+.card-h .lbl { margin-right: auto; }
+
+/* ---------------------------------------------------------------- header */
+.cr-head { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center;
+           gap: .4rem 1.6rem; padding: .8rem max(1rem, calc((100vw - 1720px) / 2 + 1.5rem)); padding-top: max(.8rem, env(safe-area-inset-top));
+           background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.cr-brand { display: flex; align-items: center; gap: .7rem; }
+.cr-brand h1 { margin: 0; font: 700 1.35rem/1 var(--cond); text-transform: uppercase; letter-spacing: .08em; }
+.cr-brand h1 span { color: var(--mut); font-weight: 500; }
+.led-master { width: 16px !important; height: 16px !important; }
+.cr-line { margin: 0; color: var(--fg2); font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-tabs { display: flex; gap: 1.3rem; }
+.cr-tabs a { position: relative; padding: .55rem 0; text-decoration: none; color: var(--mut);
+             font: 600 .95rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; min-height: 44px; display: inline-flex; align-items: center; }
+.cr-tabs a:hover { color: var(--fg); }
+.cr-tabs a.on { color: var(--fg); }
+.cr-tabs a.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; background: var(--fg); }
+.badge { display: inline-block; min-width: 1.4em; margin-left: .4em; padding: .15em .35em; border-radius: 1em; background: var(--y); color: #000;
+         font: 700 .72rem/1 var(--ui); text-align: center; letter-spacing: 0; }
+.cr-snap { margin: 0; font-size: .75rem; color: var(--mut); white-space: nowrap; }
+
+/* ---------------------------------------------------------------- page grid */
+.cr-main { --cr-gap: 1rem; max-width: 1720px; margin: 0 auto; padding: 1.2rem 1.5rem 3rem; display: grid; gap: var(--cr-gap); }
+.cr-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr) minmax(360px, 460px); align-items: start; }
+.cr-side, .cr-col { display: grid; gap: 1rem; min-width: 0; }
+.cr-kpis { display: grid; gap: 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------------------------------------------------------------- today strip */
+.today-bar { display: flex; height: 14px; border-radius: 3px; overflow: hidden; background: #151518; gap: 2px; }
+.today-bar > span { display: block; height: 100%; min-width: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0; padding: 0; list-style: none; font-size: .82rem; color: var(--mut); }
+.legend li { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
+.legend b { color: var(--fg); font: 600 .95rem/1 var(--cond); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.s-run { background: var(--g); } .s-need { background: var(--y); } .s-done { background: color-mix(in srgb, var(--g) 55%, #000); }
+.s-dead { background: var(--r); } .s-idle { background: var(--grey); }
+
+/* ---------------------------------------------------------------- KPI tiles */
+.kpi { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; gap: .2rem .8rem; min-height: 132px; }
+.kpi .lbl { display: flex; align-items: center; gap: .5rem; margin: 0; grid-column: 1 / -1; }
+.kpi .big { font: 600 3.3rem/1 var(--cond); letter-spacing: .01em; align-self: end; font-variant-numeric: tabular-nums; }
+.kpi .big small { font-size: .45em; color: var(--mut); margin-left: .15em; letter-spacing: .08em; text-transform: uppercase; }
+.kpi .spark { align-self: stretch; width: 140px; height: auto; min-height: 44px; }   /* a tile stretched by its row: the chart takes the height */
+.kpi .sub { grid-column: 1 / -1; font-size: .82rem; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* hub 1.22: the API spend tile's breakdown (worker-api / console / evals) wraps rather than hiding worker-api on a phone */
+#k-spend .sub { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
+.spark polyline { fill: none; stroke: var(--fg2); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.spark path.area { fill: #ffffff10; stroke: none; }
+.spark rect { fill: #ffffff2a; }
+.spark rect.today { fill: var(--fg2); }
+.spark text { fill: var(--mut); font: 9px var(--mono); }
+
+/* ---------------------------------------------------------------- hero */
+.hero { position: relative; overflow: hidden; display: flex; flex-direction: column;
+        background-color: var(--card);
+        background-image: linear-gradient(#ffffff09 1px, transparent 1px), linear-gradient(90deg, #ffffff09 1px, transparent 1px);
+        background-size: 32px 32px; background-position: -1px -1px; }
+.hero-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem 1.6rem; align-items: end; }
+.hero-num { font: 700 9.5rem/.8 var(--cond); letter-spacing: -.01em; margin: 0; font-variant-numeric: tabular-nums; }
+.hero-num span { color: var(--mut); font-weight: 500; font-size: .45em; vertical-align: .9em; margin-right: .05em; }
+.hero-title { font: 600 1.45rem/1.2 var(--ui); margin: 0 0 .5rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: .3rem .9rem; color: var(--mut); font-size: .88rem; }
+.hero-meta b { color: var(--fg2); font-weight: 500; }
+.ecg-wrap { margin: 1.2rem 0 .4rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #0a0a0bcc; }
+.ecg { display: block; width: 100%; height: 130px; }
+.ecg .base { stroke: #ffffff14; stroke-width: 1; }
+.ecg .trace { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ecg .t-run { stroke: var(--g); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--g) 60%, transparent)); }
+.ecg .t-quiet { stroke: color-mix(in srgb, var(--g) 50%, #000); }
+.ecg .t-dead { stroke: var(--r); }
+.ecg .head { fill: var(--g); }
+.ecg .head.t-dead { fill: var(--r); }
+.ecg-wrap { position: relative; }
+.ecg-ov { position: absolute; inset: 0; pointer-events: none; font-size: .68rem; color: var(--mut); }
+.ecg-ov span { position: absolute; top: 3px; transform: translateX(4px); white-space: nowrap; }
+.ecg-ov span.last { transform: translateX(calc(-100% - 4px)); }
+.ecg-ov span.bottom { top: auto; bottom: 3px; }
+.ecg-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1.5rem; font-size: .75rem; color: var(--mut); }
+.hero-idle { padding: 2rem 0; }
+.hero-idle .hero-num { color: #8a8a92; }
+#hero-body > .hero-idle { flex-wrap: wrap; gap: 1rem 2.5rem; }
+.hero-idle > .hero-top { flex: 0 1 auto; min-width: 0; }
+.hero-next { flex: 1 1 340px; min-width: 0; }
+.hero-next .sub-lbl { margin-top: 0; }
+/* under 1100px the idle card stays no taller than one running job, waiting or not, so the top doesn't jump */
+@media (max-width: 1099px) {
+  .cr-main.idle #hero-body .hero-idle { padding: .2rem 0; }
+  #hero-body > .hero-idle { gap: .6rem 2rem; }
+  .cr-main.idle #hero-body .hero-num { font-size: 4rem; }
+  .hero-next .nx > li:nth-child(n+2) { display: none; }   /* the head of the queue; the count says how many */
+}
+@media (max-width: 599px) {
+  .cr-main.idle #hero-body .hero-num { font-size: 3rem; }
+  .cr-main.idle .hero-top { gap: .2rem 1rem; }
+  .cr-main.idle .hero-idle .hero-meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.sub-lbl { font: 600 .75rem/1 var(--cond); text-transform: uppercase; letter-spacing: .16em; color: var(--mut); margin: 1.4rem 0 .6rem; }
+.gates { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.gates li { display: flex; align-items: center; gap: .3rem .6rem; font-size: .88rem; flex-wrap: wrap; }
+.gates .gk { font: .8rem var(--mono); color: var(--mut); margin-left: auto; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.gates .ok { color: var(--fg2); }
+.gates .open { color: var(--fg); font-weight: 600; }
+
+/*
+   flow board (the last section of this file), which replaced the per-row pipeline track. */
+/* a hero stretched beside a taller side column gives the open row's trace the height (no blank under the gates) */
+#hero-body { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+#hero-body > .hero-idle { flex: 1 1 auto; display: flex; align-items: center; }
+.run { display: grid; grid-template-columns: minmax(0, 1fr) clamp(88px, 26%, 280px); grid-template-areas: "h h" "m tr" "s tr";
+       gap: .2rem .9rem; min-width: 0; padding: .6rem .7rem .5rem; border: 1px solid var(--line); border-radius: var(--r6); background: #0a0a0bd9; }
+.run.open { grid-template-areas: "h h" "m m" "s s" "d d"; grid-template-rows: auto auto auto minmax(0, 1fr); flex: 1 1 auto;
+            border-color: var(--line2); padding-bottom: .8rem; }
+.run-h { grid-area: h; display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.run-t { flex: 1 1 auto; min-width: 0; margin: 0; font: 600 1rem/1.25 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-t b { font: 700 1.25rem/1 var(--cond); margin-right: .2rem; font-variant-numeric: tabular-nums; }
+.run.open .run-t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 1.2rem; }
+.run.open .run-t b { font-size: 1.6rem; }
+.run-x { flex: 0 0 auto; padding: .35rem .6rem; }
+.run-m { grid-area: m; display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .75rem; color: var(--mut); white-space: nowrap; overflow: hidden; }
+.run-m .tag { flex: 0 0 auto; padding: .18rem .35rem; font-size: .62rem; }
+.run-mi { flex: 0 0 auto; color: var(--fg2); }
+.run-mi + .run-mi::before { content: "·"; color: var(--mut); margin-right: .3rem; }
+.run-th { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--mut); }
+.run-s { grid-area: s; margin: 0; min-width: 0; font-size: .8rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.run-s small { color: var(--mut); font-size: .72rem; margin-left: .6rem; }
+.run.open .run-s { white-space: normal; overflow-wrap: anywhere; }
+.run.open .run-s small { display: block; margin: .1rem 0 0; }
+.run > .ecg-c { grid-area: tr; align-self: center; margin: 0; border: 1px solid var(--line); border-radius: 3px; }
+.run .ecg-c .ecg { height: 34px; }
+.run-d { grid-area: d; min-width: 0; display: flex; flex-direction: column; }
+.run-d .ecg-wrap { margin-top: .7rem; flex: 1 1 auto; min-height: 130px; max-height: 360px; }
+.run-d .ecg-wrap .ecg { position: absolute; inset: 0; height: 100%; }
+.run-d .sub-lbl { margin: 1rem 0 .5rem; }
+.run-pa { margin: .4rem 0 0; font-size: .75rem; }
+.run-free { margin: .6rem 0 0; font-size: .75rem; color: var(--mut); }
+
+/* ---------------------------------------------------------------- waiting cards */
+/* minmax(0, 1fr), not the implicit auto column: an auto column grows to the goal line's no-wrap
+   width, which pushed the whole card (and its centred Approve label) under the Console column */
+#needs { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; margin-bottom: .7rem; }
+#needs > *, .advised > *, #t-waiting > * { min-width: 0; }
+@media (min-width: 1100px) { #needs, .xchg { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; } }
+.wcard { display: block; min-width: 0; max-width: 100%; border: 1px solid var(--line); border-radius: var(--r6); padding: .75rem .8rem; background: #0b0b0d; }
+.wcard .h { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; min-width: 0; }
+.wcard .h b { font: 600 1.2rem/1 var(--cond); }
+.wcard .who { margin-left: auto; min-width: 0; max-width: 100%; font: .75rem var(--mono); color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wcard .line { margin: .45rem 0 .2rem; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wcard .wait { font-size: .85rem; color: var(--fg2); }
+.wcard .wait::before { content: "waits on: "; color: var(--mut); }
+.wcard details { margin-top: .35rem; font-size: .82rem; color: var(--mut); }
+.wcard details summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.wcard details pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .78rem/1.45 var(--mono); max-height: 16em; overflow: auto; margin: .3rem 0 0; }
+.wcard-link { display: flex; gap: .6rem; align-items: center; text-decoration: none; font-size: .85rem; color: var(--mut); }
+.wcard-link:hover { border-color: var(--line2); color: var(--fg2); }
+.act { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; min-width: 0; }
+.act input { flex: 1 1 100%; min-width: 0; min-height: 44px; padding: .55rem .7rem; font-size: 16px; border-radius: var(--r6); border: 1px solid var(--line); background: var(--bg); }
+/* every state sets its own text and fill (no hover filter: a filter makes a stacking context, and the
+   label "appearing on hover" was that context lifting it). Labels wrap instead of widening the card. */
+.act button { flex: 1 1 8rem; min-width: 0; max-width: 100%; min-height: 44px; padding: .5rem .6rem; border-radius: var(--r6);
+              font: 600 .95rem/1.15 var(--cond); text-transform: uppercase; letter-spacing: .12em; overflow-wrap: anywhere;
+              cursor: pointer; touch-action: manipulation; }
+.act .no { background: transparent; border: 1px solid var(--line2); color: var(--fg); }
+.act .no:not(:disabled):hover { background: #ffffff0d; border-color: var(--mut); color: #fff; }
+.act .ok { background: var(--fg); border: 1px solid var(--fg); color: #000; }
+.act .ok:not(:disabled):hover { background: #fff; border-color: #fff; color: #000; }
+.act .first { flex: 1 1 100%; background: transparent; border: 1px dashed var(--line2); color: var(--fg2); min-height: 44px; }
+.act .first:not(:disabled):hover { background: #ffffff0d; border-color: var(--mut); color: var(--fg); }
+.act button:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+.act button:disabled { cursor: default; opacity: 1; }
+.act .ok:disabled { background: var(--line2); border-color: var(--line2); color: var(--fg2); }
+.act .no:disabled, .act .first:disabled, .act .opt:disabled { background: transparent; border-color: var(--line); color: var(--mut); }
+.res { min-height: 1.3em; margin-top: .4rem; font-weight: 600; font-size: .88rem; overflow-wrap: anywhere; }
+.res.bad { color: var(--r); }
+.wcard.done { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .6rem; padding: .55rem .8rem; font-size: .9rem; color: var(--fg2); border-style: dashed; }
+.wcard.done b { color: var(--fg); font-weight: 600; }
+.wcard.done .mono { font-size: .75rem; color: var(--mut); }
+.wcard.done .bad { flex-basis: 100%; font-size: .8rem; }
+.wcard.done:focus { outline: none; }
+.wcard.done:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+
+.tag { display: inline-flex; align-items: center; font: 600 .7rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; padding: .28rem .45rem;
+       border-radius: 3px; border: 1px solid var(--line2); color: var(--mut); white-space: nowrap; }
+.tag-dns { color: var(--t-dns); border-color: color-mix(in srgb, var(--t-dns) 55%, transparent); }
+.tag-fw { color: var(--t-fw); border-color: color-mix(in srgb, var(--t-fw) 55%, transparent); }
+.tag-job { color: var(--t-job); border-color: color-mix(in srgb, var(--t-job) 55%, transparent); }
+.tag-exchange { color: var(--t-ex); border-color: color-mix(in srgb, var(--t-ex) 55%, transparent); }
+.tag-lock { font: .7rem var(--mono); text-transform: none; letter-spacing: 0; }
+.tag-bad { color: var(--r); border-color: color-mix(in srgb, var(--r) 55%, transparent); }
+.tag-note { font: .7rem/1.3 var(--mono); text-transform: none; letter-spacing: 0; white-space: normal; overflow-wrap: anywhere; max-width: 100%; }   /* hub 1.24: a lock note (a binding path the goal names, not locked) */
+.locks { display: flex; flex-wrap: wrap; gap: .3rem; margin: .35rem 0 0; }
+
+/* ---------------------------------------------------------------- slot ring */
+.ring-wrap { display: grid; grid-template-columns: 140px 1fr; gap: 1.1rem; align-items: center; }
+#ring { width: 140px; height: 140px; }
+#ring .bay { fill: none; stroke-width: 14; }
+#ring .b-busy { stroke: var(--g); }
+#ring .b-idle { stroke: var(--grey); }
+#ring .b-future { stroke: var(--line2); stroke-dasharray: 3 4; stroke-width: 1.5; }
+#ring .b-future-fill { stroke: #121215; }
+#ring text { fill: var(--fg); text-anchor: middle; }
+#ring .rn { font: 600 34px var(--cond); }
+#ring .rl { font: 500 10px var(--cond); letter-spacing: .16em; fill: var(--mut); text-transform: uppercase; }
+.ring-info p { margin: 0 0 .35rem; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: .9rem; }
+.ring-info .mono { font-size: .78rem; color: var(--mut); }
+.ring-info .note { font-size: .78rem; color: var(--mut); display: block; }
+
+/* ---------------------------------------------------------------- swimlanes */
+.lanes { display: block; width: 100%; height: 100px; }
+.lanes .grid { stroke: #ffffff12; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.lanes .lane { fill: #ffffff05; }
+.lanes .lane-f { fill: none; stroke: var(--line2); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.lanes .bar { rx: 2; }
+.lanes .b-run { fill: var(--g); } .lanes .b-done { fill: color-mix(in srgb, var(--g) 55%, #000); }
+.lanes .b-live { animation: bar-breathe 2s ease-in-out infinite; }
+@keyframes bar-breathe { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }   /* the black #id label stays readable */
+.lanes .b-ran { fill: #1f5c3b; }
+.lanes .b-need { fill: var(--y); } .lanes .b-dead { fill: var(--r); } .lanes .b-idle { fill: var(--grey); }
+.lanes-box, .lanes-x { margin-left: 3.6rem; }
+.lanes-box { position: relative; }
+#lanes-card { overflow: hidden; }      /* a run's #id label near "now" spilled past the card: 15px page scroll on a phone */
+.lanes-ov .ln:not(.f) { left: -3.6rem !important; }
+.lanes-ov { position: absolute; inset: 0; pointer-events: none; font-size: .7rem; }
+.lanes-ov span { position: absolute; transform: translateY(-50%); white-space: nowrap; line-height: 1; }
+.lanes-ov .ln { color: var(--mut); }
+.lanes-ov .ln.f { color: var(--mut); }
+.lanes-ov .bn { color: #000; font-weight: 500; }
+.lanes-ov .bn-l { color: var(--fg); }
+.lanes-x { position: relative; height: 1.2em; font-size: .7rem; color: var(--mut); margin-top: .2rem; }
+.lanes-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.lanes-x span:first-child { transform: none; }
+.lanes-x span:last-child { transform: translateX(-100%); }
+.lane-names { display: flex; flex-direction: column; }
+.evlog { margin: .7rem 0 0; padding-top: .6rem; border-top: 1px solid var(--line); font-size: .78rem; color: var(--mut);
+         white-space: nowrap; overflow-x: auto; scrollbar-width: thin; }
+.evlog b { color: var(--fg2); font-weight: 500; }
+.evlog i { font-style: normal; color: var(--line2); padding: 0 .55rem; }
+
+/*
+   The Settled list (under Waiting on you) and the Job ledger are one header line until opened: the heading's button
+   (aria-expanded) carries the count, the chevron turns open. cp.js keeps open / shut per section in localStorage. */
+.acc-h { margin: 0; }
+.acc-t { display: block; width: 100%; min-height: 44px; padding: .78rem 0; background: none; border: 0; color: inherit;
+         font: inherit; letter-spacing: inherit; text-transform: inherit; text-align: left; cursor: pointer; }
+.acc-t::before { content: ''; display: inline-block; width: .42em; height: .42em; margin: 0 .75em .15em .1em; vertical-align: middle;
+                 border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.acc-t[aria-expanded="true"]::before { transform: rotate(45deg); margin-bottom: .3em; }
+.acc-t:hover { color: var(--fg2); }
+.acc-t:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+.acc-todo { color: var(--y); }
+/* the ledger card: shut, just its header line (the grid gives it a row of its own: cp.js liftLedger) */
+#ledger-card .acc-h { margin: -.75rem 0 .15rem; }
+#ledger-card.acc-shut { padding-top: .25rem; padding-bottom: .25rem; }
+#ledger-card.acc-shut .acc-h { margin: 0; }
+/* the opened Settled list: who settled them, then Confirm all when agents' settlements wait for the owner */
+.unf-sn { margin: 0 0 .3rem; font-size: .78rem; }
+.unf-ca { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .7rem; margin: 0 0 .4rem; font-size: .78rem; }
+/* ---------------------------------------------------------------- ledger */
+.ledger { display: grid; }
+.jrow { border-top: 1px solid var(--line); }
+.jrow:first-child { border-top: 0; }
+.jrow > button { display: grid; grid-template-columns: 14px 3.6rem 9.5rem minmax(0, 1fr) auto; gap: .8rem; align-items: center; width: 100%;
+                 min-height: 44px; padding: .45rem .2rem; background: none; border: 0; text-align: left; cursor: pointer; }
+.jrow > button:hover { background: #ffffff06; }
+.jrow .id { font: 500 .85rem var(--mono); color: var(--fg); }
+.jrow .sk { font: .8rem var(--mono); color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jrow .ti { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .92rem; }
+.jrow .apr { margin: -.35rem 0 .45rem calc(14px + 3.6rem + 1.6rem); font-size: .78rem; color: var(--fg2); overflow-wrap: anywhere; }
+@media (max-width: 560px) { .jrow .apr { margin-left: calc(12px + 3rem + 1.1rem); } }
+.jrow .ti .auto { font: .7rem var(--mono); color: var(--g); border: 1px solid currentColor; border-radius: 3px; padding: 0 .3rem; margin-right: .45rem; }
+.jrow .st { font: .78rem var(--mono); color: var(--mut); white-space: nowrap; text-align: right; }
+.jrow .more { display: none; padding: 0 .2rem .8rem calc(14px + 3.6rem + 1.6rem); font-size: .86rem; color: var(--fg2); }
+.jrow.open .more { display: block; }
+.jrow .more pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .78rem/1.45 var(--mono); color: var(--mut); margin: .35rem 0; max-height: 14em; overflow: auto; }
+.jrow .step { font: 500 .82rem var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------- fleet */
+.fleet { display: block; width: 100%; height: auto; }
+.fleet .link { fill: none; stroke: var(--line2); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.fleet .link.on { stroke: #5a5a62; animation: flow 1.6s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+.fleet .node rect { fill: #0b0b0d; stroke: var(--line); }
+.fleet .node .nm { fill: var(--fg); font: 600 15px var(--cond); letter-spacing: .1em; text-transform: uppercase; }
+.fleet .node .sb { fill: var(--mut); font: 11px var(--mono); }
+.fleet circle.l { fill: var(--grey); }
+.fleet circle.l-run { fill: var(--g); animation: led-breathe-svg 2s ease-in-out infinite; }
+.fleet circle.l-done { fill: var(--g); } .fleet circle.l-dead { fill: var(--r); } .fleet circle.l-need { fill: var(--y); }
+@keyframes led-breathe-svg { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
+
+/* ---------------------------------------------------------------- console */
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .7rem; }
+.chip { display: inline-flex; align-items: center; gap: .35rem; border: 1px solid var(--line2); border-radius: 999px; padding: 0 .3rem 0 .7rem; min-height: 34px;
+        font: 600 .7rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--mut); }
+.chip select { background: transparent; border: 0; color: var(--fg); font: .8rem var(--mono); text-transform: none; letter-spacing: 0; padding: .3rem .2rem; cursor: pointer; }
+.chip select option { background: var(--card); }
+.mini { background: none; border: 1px solid var(--line2); border-radius: var(--r6); color: var(--fg2); font: 600 .72rem/1 var(--cond); text-transform: uppercase;
+        letter-spacing: .12em; padding: .5rem .6rem; min-height: 34px; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+.mini:hover { color: var(--fg); border-color: var(--mut); }
+.cs-log { max-height: 340px; min-height: 120px; overflow-y: auto; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .5rem 0; display: grid; gap: .55rem; align-content: start; }
+.msg { font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg .who { display: flex; gap: .6rem; font: 600 .68rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--mut); margin-bottom: .25rem; }
+.msg .who .cost { margin-left: auto; font: .72rem var(--mono); text-transform: none; letter-spacing: 0; }
+.msg.user { color: var(--fg2); }
+.msg.user .body { border-left: 2px solid var(--line2); padding-left: .55rem; }
+.cs-form { display: flex; gap: .5rem; margin-top: .7rem; }
+.cs-form textarea { flex: 1; min-height: 44px; resize: vertical; padding: .55rem .7rem; font-size: 16px; border-radius: var(--r6); border: 1px solid var(--line); background: var(--bg); }
+.cs-form button { min-width: 84px; min-height: 44px; border-radius: var(--r6); background: var(--fg); color: #000; border: 0; font: 600 .95rem/1 var(--cond);
+                  text-transform: uppercase; letter-spacing: .12em; cursor: pointer; }
+.cs-form button:disabled { opacity: .45; cursor: default; }
+.cs-status { min-height: 1.2em; margin: .4rem 0 0; font-size: .75rem; color: var(--mut); }
+
+/* ---------------------------------------------------------------- links */
+.links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.links a { display: block; border: 1px solid var(--line); border-radius: var(--r6); padding: .65rem .75rem; text-decoration: none; min-height: 44px; }
+.links a:hover { border-color: var(--line2); background: #ffffff05; }
+.links b { display: block; font: 600 .95rem/1.2 var(--cond); text-transform: uppercase; letter-spacing: .08em; }
+.links span { font-size: .78rem; color: var(--mut); }
+
+.led { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--grey); }
+.led-done  { background: var(--g); }
+.led-idle  { background: var(--grey); }
+.led-dead  { background: var(--r); box-shadow: 0 0 6px color-mix(in srgb, var(--r) 60%, transparent); }
+.led-run   { background: var(--g); animation: led-breathe 2s ease-in-out infinite; }
+.led-quiet { background: var(--g); opacity: .45; animation: led-dim 4s ease-in-out infinite; }
+.led-need  { background: var(--y); animation: led-beat .6s ease-in-out infinite; }
+@keyframes led-breathe {
+  0%, 100% { opacity: .35; transform: scale(.85); box-shadow: 0 0 0 0 transparent; }
+  50%      { opacity: 1;   transform: scale(1);   box-shadow: 0 0 9px 1px color-mix(in srgb, var(--g) 70%, transparent); }
+}
+@keyframes led-dim { 0%, 100% { opacity: .25; } 50% { opacity: .55; } }
+@keyframes led-beat {   /* double pulse, heartbeat-like */
+  0%   { transform: scale(.85); opacity: .6; }
+  15%  { transform: scale(1.1); opacity: 1; box-shadow: 0 0 9px 1px color-mix(in srgb, var(--y) 70%, transparent); }
+  30%  { transform: scale(.9);  opacity: .7; }
+  45%  { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(.85); opacity: .6; box-shadow: 0 0 0 0 transparent; }
+}
+
+/*
+   nested wrappers (.cr-mid, .cr-bot, .cr-side, .cr-col) dissolve and every card is placed on .cr-main by
+   buried - should be hero at top of hub": in every band, state and module variant Now running is the first row and
+   spans every column, and Waiting on you is the second (full width from 600px):
+     phone      <600      one column (flex): Now running, Waiting on you, Approved, KPIs, Today, ...
+                          pairs: Slots | Fleet + Links, Last 60 minutes, Job ledger | Console, Threads
+     desktop    1100-1899 Running, Waiting; Approved, KPIs, Services, Lanes beside the Slots column; Today; Ledger |
+                          Fleet + Console + Links
+     ultra-wide 1900+     Running, Waiting, KPIs; Approved + Lanes | Slots | Console, Ledger | Fleet + Links; Today
+     touch 1100-1899      (landscape tablets) the desktop areas
+     hub 1.18             Limits sits under Slots in the same area (.slots-col); the bands' areas for it are in
+                          "Limits under Slots" further down, which override the ones here
+   Cards in a row stretch to the row's height and their content takes it: the job ledger and the console log are
+   elastic (flex-basis 0: they scroll inside and never set the row's height), the open running row's trace grows,
+   the slot ring and the fleet map centre. cp.js puts two state classes on .cr-main (layoutState): .idle (nothing
+   running or parked) and .calm (nothing waiting on the owner: no job, message desk proposal or advisor answer). Since Now
+   running and Waiting each take a full row, those states no longer move them; the bands keep a rule per state so the
+   module and Approved variants below keep their specificity order. */
+@media (max-width: 1099px) {
+  .cr-head { grid-template-columns: 1fr auto; padding-left: 1rem; padding-right: 1rem; }
+  .cr-line { grid-column: 1 / -1; grid-row: 2; white-space: normal; font-size: .9rem; }
+  .cr-tabs { grid-column: 1 / -1; grid-row: 3; justify-content: space-between; gap: .4rem; }
+  .cr-snap { grid-column: 2; grid-row: 1; }
+  .cr-main { --cr-gap: .8rem; padding: .8rem .8rem calc(2rem + env(safe-area-inset-bottom)); }
+  .cr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .hero-num { font-size: 6rem; }
+  .hero-title { font-size: 1.15rem; }
+}
+/* phone: urgency first: what waits on the owner, then what is running */
+@media (max-width: 599px) {
+  .cr-main { display: flex; flex-direction: column; }
+  .cr-grid, .cr-side, .cr-col { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  .cr-mid, .cr-bot, .cr-side, .cr-col, .slots-col { display: contents; }
+  #limits-card { order: 6; }     /* after Slots (same order: the markup's order holds) */
+  #hero { order: 1; } #t-waiting { order: 2; } #t-approved { order: 3; } .cr-kpis { order: 4; } #t-status, #t-services { order: 5; } #slots-card { order: 6; }
+  #lanes-card { order: 7; } #ledger-card { order: 8; } #fleet-card { order: 9; } #t-console { order: 10; } #t-links { order: 11; } #t-threads { order: 12; }
+  #t-threads { margin-top: 0; }     /* the column's gap spaces it, as every other card (cp-threads.css' 1rem doubled it) */
+  .run-d .ecg-wrap { min-height: 100px; }
+}
+@media (min-width: 600px) {
+  .cr-mid, .cr-bot, .cr-side, .cr-col { display: contents; }
+  /* rows are spaced by each card's bottom margin, not row-gap: a hidden card (Approved before the first poll or on a
+     hub older than 1.11) leaves an empty area row of height 0 and no doubled gap, in every band and state */
+  .cr-main { align-items: stretch; row-gap: 0; column-gap: var(--cr-gap); }
+  #t-status, #t-services, .cr-kpis, #hero, #t-waiting, #slots-card, #t-approved, #lanes-card, #ledger-card, #fleet-card,
+  #t-console, #t-links { margin-bottom: var(--cr-gap); }
+  #t-status   { grid-area: today; }
+  #t-services { grid-area: svc; }
+  .cr-kpis    { grid-area: kpis; }
+  #hero       { grid-area: hero; }
+  #t-waiting  { grid-area: wait; }
+  .slots-col  { grid-area: slots; display: flex; flex-direction: column; min-width: 0; margin-bottom: var(--cr-gap); }
+  .slots-col > #slots-card { flex: 1 1 auto; }
+  .slots-col > #limits-card { flex: 0 0 auto; }
+  #t-approved { grid-area: apr; }
+  #lanes-card { grid-area: lanes; }
+  #ledger-card { grid-area: ledger; }
+  #fleet-card { grid-area: fleet; }
+  #t-console  { grid-area: console; }
+  #t-links    { grid-area: links; }
+  #t-threads  { grid-area: threads; margin-top: 0; margin-bottom: 0; }
+  /* elastic: the ledger fills whatever its row gives it and scrolls inside (30 rows never set the row's height) */
+  #ledger-card { display: flex; flex-direction: column; }
+  #ledger-card .ledger { flex: 1 1 0; min-height: 20rem; overflow-y: auto; align-content: start; overscroll-behavior: contain; scrollbar-width: thin; }
+  #ledger-card .jrow > button:focus-visible { outline-offset: -2px; }   /* inside the scroll box: an outer ring would be clipped */
+  /* shut (cp.js liftLedger gives it a row of its own, .led-lift on .cr-main): the cards it sat beside share one row
+     under it, so Links may stand beside the taller Fleet map or console: its tiles share the height instead of leaving
+     the bottom of the card empty */
+  .cr-main.led-lift #t-links { display: flex; flex-direction: column; }
+  .cr-main.led-lift #t-links .links { flex: 1 1 auto; align-content: stretch; }
+  #t-console  { display: flex; flex-direction: column; }
+  #t-console .cs-log { flex: 1 1 auto; }
+  /* stretched beside a taller neighbour: the ring and the map sit in the middle of the card, not on top of a gap */
+  #slots-card, #fleet-card { display: flex; flex-direction: column; }
+  #slots-card .ring-wrap { flex: 1 1 auto; align-content: center; }
+  #fleet-card .fleet { margin: auto 0; }
+  #t-links .links { align-content: start; }
+  /* a few approvals share the width instead of leaving most of the strip empty; many still scroll sideways */
+  #approved > .acard { flex: 1 0 260px; max-width: 640px; }
+  /* nothing running, nothing waiting: the idle Running card ("Nothing running" + next up) stays compact */
+  .cr-main.idle.calm .hero-idle { padding: .2rem 0; }
+  .cr-main.idle.calm .hero-num { font-size: 5.5rem; }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .cr-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "hero    hero"
+      "wait    wait"
+      "apr     apr"
+      "kpis    kpis"
+      "today   today"
+      "svc     svc"
+      "slots   fleet"
+      "lanes   lanes"
+      "ledger  console"
+      "ledger  links"
+      "threads threads";
+  }
+  /* the state rules repeat the base areas: Running and Waiting keep their rows in every state */
+  .cr-main.idle.calm { grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet"
+                                            "lanes lanes" "ledger console" "ledger links" "threads threads"; }
+  .cr-main.idle:not(.calm) { grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc"
+                                                  "slots fleet" "lanes lanes" "ledger console" "ledger links" "threads threads"; }
+  #ledger-card .ledger { min-height: 18rem; }
+}
+@media (min-width: 900px) and (max-width: 1099px) {
+  .cr-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kpi { min-height: 0; grid-template-columns: minmax(0, 1fr); }
+  .kpi .spark { width: 100%; height: 34px; min-height: 0; }
+  .kpi .big { font-size: 2.8rem; }
+}
+/* side by side the number and a 140px sparkline were wider than the tile up to ~1400px ("$18.30" pushed the spend
+   tile 3px past a 1180px screen): a smaller number and sparkline keep the row at its 132px */
+@media (min-width: 1100px) and (max-width: 1299px) { .kpi .big { font-size: 2.3rem; } .kpi .spark { width: 92px; } }
+@media (min-width: 1300px) and (max-width: 1499px) { .kpi .big { font-size: 2.6rem; } }
+/*
+   Lanes */
+@media (min-width: 1100px) and (max-width: 1899px) {
+  .cr-main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(360px, 460px);
+    grid-template-areas:
+      "hero    hero    hero"
+      "wait    wait    wait"
+      "apr     apr     slots"
+      "kpis    kpis    slots"
+      "svc     svc     slots"
+      "lanes   lanes   slots"
+      "today   today   today"
+      "ledger  ledger  fleet"
+      "ledger  ledger  console"
+      "ledger  ledger  links"
+      "threads threads threads";
+  }
+  /* every state: the same areas (Running and Waiting each have a full row) */
+  .cr-main.idle.calm { grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots"
+                                            "lanes lanes slots" "today today today" "ledger ledger fleet" "ledger ledger console"
+                                            "ledger ledger links" "threads threads threads"; }
+  .cr-main.calm:not(.idle) { grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots"
+                                                  "svc svc slots" "lanes lanes slots" "today today today" "ledger ledger fleet"
+                                                  "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.calm:not(.idle) #t-console .cs-log { flex: 1 1 0; max-height: none; min-height: 160px; }
+}
+/* landscape tablets (1180x820, 1366x1024 iPads: touch, 1100-1899): the desktop areas, Running and Waiting on you first */
+@media (pointer: coarse) and (min-width: 1100px) and (max-width: 1899px) {
+  .cr-main {
+    grid-template-areas:
+      "hero    hero    hero"
+      "wait    wait    wait"
+      "apr     apr     slots"
+      "kpis    kpis    slots"
+      "svc     svc     slots"
+      "lanes   lanes   slots"
+      "today   today   today"
+      "ledger  ledger  fleet"
+      "ledger  ledger  console"
+      "ledger  ledger  links"
+      "threads threads threads";
+  }
+  .cr-main.idle.calm { grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots"
+                                            "lanes lanes slots" "today today today" "ledger ledger fleet" "ledger ledger console"
+                                            "ledger ledger links" "threads threads threads"; }
+  .cr-main.calm:not(.idle) { grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots"
+                                                  "svc svc slots" "lanes lanes slots" "today today today" "ledger ledger fleet"
+                                                  "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+}
+@media (max-width: 560px) {
+  .chip, .mini { min-height: 44px; }
+  html, body { font-size: 15px; }
+  .cr-brand h1 { font-size: 1.15rem; }
+  .kpi { min-height: 0; grid-template-columns: 1fr; }
+  .kpi .big { font-size: 2.5rem; }
+  .kpi .spark { width: 100%; height: 34px; }
+  .hero-top { grid-template-columns: 1fr; }
+  .hero-num { font-size: 5rem; }
+  .ecg { height: 100px; }
+  /* phone: the trace sits beside the meta line only, so the step line gets the full width */
+  .run { grid-template-columns: minmax(0, 1fr) 84px; grid-template-areas: "h h" "m tr" "s s"; padding: .5rem .55rem .45rem; column-gap: .6rem; }
+  .run .ecg-c .ecg { height: 24px; }
+  .run-s { display: flex; }
+  .run-s .run-step { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .run-s small { order: -1; flex: 0 0 auto; margin: 0 .6rem 0 0; }
+  .run.open .run-s { display: block; }
+  .run.open .run-s small { margin: .1rem 0 0; }
+  .ring-wrap { grid-template-columns: 110px 1fr; }
+  #ring { width: 110px; height: 110px; }
+  .jrow > button { grid-template-columns: 12px 3rem minmax(0, 1fr) auto; gap: .55rem; }
+  .jrow .sk { display: none; }
+  .jrow .more { padding-left: .2rem; }
+  .links { grid-template-columns: 1fr 1fr; }
+  .acard .lk summary { min-height: 44px; padding-top: .7rem; }
+}
+
+/* services up / down (hub 1.7): one LED per ledger service: and container: key on the hub server */
+.cr-svc { padding: .8rem 1.1rem; }
+.cr-svc .card-h { flex-wrap: wrap; margin-bottom: .6rem; }
+.cr-svc .lbl { margin: 0 auto 0 0; }
+.svc-sum { margin: 0; font-size: .78rem; color: var(--fg2); }
+.svc-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem .9rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.svc { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .3rem .1rem; }
+.svc .led { flex: none; }
+.svc-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.svc-t b { font-weight: 500; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc-why { font-size: .68rem; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.svc-down b, .svc-down .svc-why { color: var(--r); }
+.svc-off { opacity: .5; }                       /* switched off on purpose: dull grey, not red */
+.svc-off b { font-weight: 400; color: var(--mut); }
+.svc-enc { font: 600 .6rem/1.3 var(--cond); text-transform: uppercase; letter-spacing: .12em; color: var(--mut); }
+
+/* an agent message desk proposals in Waiting (read-only: the button opens the message desk's own approval page) */
+.xchg { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; margin-bottom: .7rem; }
+.xchg > * { min-width: 0; }
+.xmeta { display: flex; flex-wrap: wrap; gap: .2rem .8rem; font-size: .82rem; color: var(--fg2); }
+.xappr { font-size: .72rem; color: var(--mut); margin-top: .25rem; overflow-wrap: anywhere; }
+.act .xgo { flex: 1 1 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border-radius: var(--r6);
+            border: 1px solid color-mix(in srgb, var(--t-ex) 55%, transparent); color: var(--t-ex); text-decoration: none;
+            font: 600 .95rem/1 var(--cond); text-transform: uppercase; letter-spacing: .12em; }
+.act .xgo:hover { background: color-mix(in srgb, var(--t-ex) 10%, transparent); }
+.act .note { font-size: .75rem; color: var(--mut); }
+.xthreads { display: grid; gap: .2rem; font-size: .82rem; }
+.xthreads .lbl { margin: .2rem 0; font-size: .72rem; }
+.xthreads a { color: var(--fg2); min-height: 32px; display: flex; align-items: center; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .svc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .led { transform: none !important; }
+  .led-run, .led-need { opacity: 1; }
+  .fleet circle.l-run { opacity: 1; }
+}
+
+/* auto-advisor (hub 1.6): the job's question, option buttons, the advisor's answers and its switch */
+.wcard details.q { color: var(--fg2); }
+.wcard details.q pre { max-height: 12em; }
+.advnote { margin-top: .4rem; font-size: .82rem; color: var(--fg2); border-left: 2px solid var(--line2); padding-left: .5rem; }
+.act .opt { flex: 1 1 100%; text-align: left; text-transform: none; letter-spacing: 0; font: 500 .92rem/1.3 var(--ui);
+  padding: .55rem .7rem; background: transparent; border: 1px solid var(--fg2); color: var(--fg); }
+.act .opt:not(:disabled):hover { background: #ffffff0d; border-color: var(--fg); }
+.advised { margin-top: 1rem; display: grid; gap: .6rem; }
+/* hub 1.20: unfinished jobs (the reconciler), under Waiting on you */
+.unf { margin-top: 1rem; display: grid; gap: .6rem; min-width: 0; }
+.unf > * { min-width: 0; }
+.unf > .lbl { margin: 0; }
+.unf-mode { font-size: .72rem; color: var(--mut); text-transform: none; letter-spacing: 0; }
+.unf-none { margin: 0; font-size: .85rem; }
+@media (min-width: 1100px) { .unf { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; }
+  .unf > .lbl, .unf > .unf-none, .unf > .unf-rem, .unf > .unf-set, .unf > .unf-settled { grid-column: 1 / -1; } }
+.unf-codes { list-style: none; margin: .35rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.unf-codes li { font-size: .78rem; border: 1px solid var(--line2); border-radius: var(--r6); padding: .15rem .4rem; color: var(--fg2); overflow-wrap: anywhere; }
+.unf-codes small { color: var(--mut); font-family: var(--mono); font-size: .7rem; }
+.unf-card .qa { font-size: .85rem; margin-top: .35rem; color: var(--fg2); overflow-wrap: anywhere; }
+.unf-card .qa .k { display: inline-block; min-width: 7.5em; margin-right: .5em; font: .72rem var(--mono); color: var(--mut); text-transform: uppercase; }
+.unf-card .qa a, .unf-rem a { color: var(--fg); display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+.unf-rem { margin: 0; padding-left: 1.1rem; font-size: .85rem; color: var(--fg2); }
+.unf-rem li { display: list-item; }
+.unf-set { font-size: .85rem; color: var(--mut); }
+.unf-set summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.unf-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: .5rem .8rem; align-items: end; }
+.unf-f { display: grid; gap: .2rem; font-size: .75rem; color: var(--mut); }
+.unf-f input, .unf-f select { min-height: 44px; font: .9rem var(--mono); background: #0b0b0d; color: var(--fg); border: 1px solid var(--line2); border-radius: var(--r6); padding: 0 .5rem; min-width: 0; }
+.unf-form button { min-height: 44px; }
+.unf-set .res { margin: .4rem 0 0; min-height: 1em; }
+.unf-note { margin: .4rem 0 0; font-size: .78rem; }
+/* hub 1.20 settled outcome: a card's Settle form and the week's settlements */
+.unf-settle { margin-top: .35rem; font-size: .85rem; color: var(--mut); }
+.unf-settle summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.unf-settle .unf-why { grid-column: 1 / -1; }
+.unf-settle .res { margin: .4rem 0 0; min-height: 1em; }
+.unf-settled { min-width: 0; container-type: inline-size; }
+.unf-settled .lbl { margin: 0 0 .3rem; }
+.unf-sl, .unf-sl ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
+  column-gap: .7rem; font-size: .85rem; color: var(--fg2); }
+.unf-sl li, .unf-sl ul, .unf-sr { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; }
+.unf-sl > li { border-top: 1px solid var(--line); padding: .15rem 0; }
+.unf-sl a { color: var(--fg); display: inline-flex; align-items: center; min-height: 34px; }
+.unf-sl .tag { justify-self: start; padding: .2rem .35rem; font-size: .62rem; }
+.unf-sw { grid-column: 3; display: flex; gap: .3rem .6rem; align-items: center; min-width: 0; white-space: nowrap; }
+.unf-sw small, .unf-gn { flex: none; color: var(--mut); font: .72rem var(--mono); }
+.unf-nt { min-width: 0; min-height: 34px; padding: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; background: none; border: 0; cursor: pointer; }
+.unf-nt[aria-expanded="true"] { white-space: normal; overflow-wrap: anywhere; }
+.unf-sa { grid-column: 4; display: flex; gap: .4rem; justify-content: flex-end; }
+.unf-sl .res { grid-column: 1 / -1; margin: 0 0 .3rem; }
+@container (max-width: 600px) {          /* narrow: the reason on its own line under the link, the actions under it at the right */
+  .unf-sl { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .unf-sw { grid-column: 1 / -1; }
+  .unf-sa { grid-column: 3; } }
+/* approved for you: its own card under Now running / Waiting, one sideways strip of compact cards */
+.cr-apr { padding: .8rem 1.1rem .6rem; }
+.cr-apr .lbl { margin: 0 0 .6rem; }
+.cr-apr .apr-none { margin: 0; font-size: .85rem; }
+.apr-strip { list-style: none; margin: 0; padding: .2rem .2rem .6rem; display: flex; gap: .7rem; align-items: flex-start;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: .2rem; border-radius: var(--r6); }
+.apr-strip:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.acard { flex: 0 0 260px; min-width: 0; scroll-snap-align: start; border: 1px solid var(--line); border-radius: var(--r6); padding: .6rem .7rem; background: #0b0b0d; }
+.acard .h { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.acard .h b { font: 600 1.05rem/1 var(--cond); }
+.acard .who { margin-left: auto; min-width: 0; font: .72rem var(--mono); color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acard .goal, .acard .why { margin: .4rem 0 0; font-size: .84rem; line-height: 1.35; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.acard .why { color: var(--fg2); }
+.acard .why .k { color: var(--mut); }
+.acard .lk { margin-top: .3rem; font-size: .75rem; color: var(--mut); }
+.acard .lk summary { cursor: pointer; min-height: 32px; display: list-item; padding-top: .45rem; }
+.acard .lk p { margin: 0; overflow-wrap: anywhere; }
+.advised > .lbl { margin: 0; }
+.wcard.adv .qa { font-size: .85rem; margin-top: .3rem; color: var(--fg); overflow-wrap: anywhere; }
+.wcard.adv .qa.mut { color: var(--mut); }
+.wcard.adv .qa .k { display: inline-block; min-width: 5.5em; font: .72rem var(--mono); color: var(--mut); text-transform: uppercase; }
+/* hub 1.16: the roles table (Status tab) */
+.roles { grid-column: 1 / -1; margin-top: .6rem; font-size: .85rem; }
+.roles summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.roles summary .k { font: .72rem var(--mono); color: var(--mut); text-transform: uppercase; }
+.roles summary::-webkit-details-marker { display: none; }
+.roles summary::before { content: '▸'; color: var(--mut); transition: transform .15s; }
+.roles[open] summary::before { transform: rotate(90deg); }
+.roles summary .mono { font-size: .76rem; color: var(--fg2); }
+.roles-wrap { overflow-x: auto; }
+.roles-t { width: 100%; border-collapse: collapse; margin-top: .3rem; }
+.roles-t th { font: .7rem var(--mono); color: var(--mut); text-transform: uppercase; text-align: left; padding: .25rem .4rem; font-weight: 400; }
+.roles-t td { padding: .3rem .4rem; border-top: 1px solid #1d1d22; vertical-align: top; }
+.roles-t .n { text-align: right; font-family: var(--mono); width: 3.6rem; }
+.roles-t .rn b { font-weight: 600; }
+.roles-t .rn small { display: block; color: var(--mut); font-size: .72rem; }
+.roles-t .lk { font: .74rem var(--mono); color: var(--fg2); overflow-wrap: anywhere; }
+.roles-t tr.busy .nrun { color: var(--g); }
+.jrow .sk.routed::before { content: '↳'; margin-right: .2rem; color: var(--mut); }
+@media (max-width: 560px) { .roles-t .n { width: 2.8rem; } .roles-t th, .roles-t td { padding: .25rem .25rem; } }
+/* hub 1.17: downtime evals, the scoreboard under Roles and the settings folded into the console tile */
+.evals { margin-top: .3rem; }
+.ev-steps { list-style: none; margin: .4rem 0 .2rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: .45rem .9rem; }
+.ev-steps li { min-width: 0; padding: .4rem .55rem; border: 1px solid #1d1d22; border-radius: var(--r6); }
+.ev-h { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.ev-h .mono { font-size: .7rem; }
+.ev-pick, .ev-use { margin: .15rem 0 0; font-size: .76rem; overflow-wrap: anywhere; }
+.ev-pick:not(.muted) { color: var(--g); }
+.ev-note { margin: .4rem 0 0; font-size: .76rem; }
+.roles-t td.bad { color: var(--r); }
+@media (min-width: 561px) { .roles-t td.ev-few { white-space: nowrap; } }   /* "1 of 10": below need, not scored yet */
+.ev-set { font-size: .8rem; }
+.ev-set summary { cursor: pointer; min-height: 36px; display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.ev-set summary::-webkit-details-marker { display: none; }
+.ev-set summary::before { content: '▸'; color: var(--mut); transition: transform .15s; }
+.ev-set[open] summary::before { transform: rotate(90deg); }
+.ev-set summary .k { flex: none; font: .72rem var(--mono); color: var(--mut); text-transform: uppercase; }
+.ev-st { min-width: 0; font-size: .74rem; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-set[open] .ev-st { white-space: normal; }
+.tile-cap.ev-row { margin-top: .3rem; }
+.tile-cap.ev-row .cap { width: 4.6rem; }
+.tile-cap.ev-row .ev-at { width: 4.4rem; }
+.roles-t .ev-m { white-space: nowrap; }
+.ev-sw[aria-disabled="true"] { color: var(--mut); cursor: progress; }
+.ev-sw:focus-visible, .ev-set summary:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+@media (min-width: 900px) {
+  .cr-today:has(> #evals-box) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.6rem; }
+  .cr-today:has(> #evals-box) > * { grid-column: 1 / -1; }
+  .cr-today:has(> #evals-box):not(:has(> details.roles[open])) > details.roles { grid-column: auto; margin-top: 0; }
+}
+@media (max-width: 1099px) { .ev-row .mini, .ev-row .cap, .ev-set summary { min-height: 44px; } }
+/*
+   From 1900px the two nested grids (hero + side, lanes/ledger + side) flatten into one three-column
+   running, Waiting on you and the KPI tiles run full width on top, then:
+     left    Approved for you · last 60 minutes · job ledger  (the work)
+     middle  slots + limits · fleet · Links                    (what's alive)
+     right   the console, beside Approved down to the ledger
+   Today, Services and Threads run full width underneath. The ledger scrolls inside, so Fleet and Links beside it
+   are never stretched. */
+@media (min-width: 1900px) {
+  .cr-head { padding-left: max(1.5rem, calc((100vw - 3000px) / 2 + 2rem)); padding-right: max(1.5rem, calc((100vw - 3000px) / 2 + 2rem)); }
+  .cr-main {
+    --cr-gap: 1.2rem; max-width: 3000px; padding: 1.4rem 2rem 3rem;
+    grid-template-columns: minmax(0, 1.75fr) minmax(400px, 1fr) minmax(440px, 1.05fr);
+    grid-template-areas:
+      "hero    hero    hero"
+      "wait    wait    wait"
+      "kpis    kpis    kpis"
+      "apr     slots   console"
+      "lanes   slots   console"
+      "ledger  fleet   console"
+      "ledger  links   console"
+      "today   today   today"
+      "svc     svc     svc"
+      "threads threads threads";
+  }
+  /* every state: Running, Waiting and the KPI tiles full width on top; the Approved variants below */
+  .cr-main.idle.calm { grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console"
+                                            "lanes slots console" "ledger fleet console" "ledger links console" "today today today"
+                                            "svc svc svc" "threads threads threads"; }
+  /* the Approved list empty (one line, beside the ring) or the card hidden (first paint, a hub before 1.11): then the
+     ledger runs up beside the slot ring */
+  .cr-main.idle.calm.apr-none { grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr apr console"
+                                                     "lanes slots console" "ledger slots console" "ledger fleet console"
+                                                     "ledger links console" "today today today" "svc svc svc"
+                                                     "threads threads threads"; }
+  .cr-main.idle.calm.no-apr { grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "lanes slots console"
+                                                   "ledger slots console" "ledger fleet console" "ledger links console"
+                                                   "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.calm:not(.idle) { grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console"
+                                                  "lanes slots console" "ledger fleet console" "ledger links console"
+                                                  "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.calm:not(.idle) #ledger-card .ledger { min-height: 16rem; }
+  .cr-kpis    { gap: 1.2rem; }
+  #ledger-card .ledger { min-height: 24rem; }
+
+  /* the console takes the whole right column: its log fills what the hero and lanes rows give it
+     (flex-basis 0, so a long chat scrolls instead of stretching the rows) */
+  #t-console .cs-log { flex: 1 1 0; max-height: none; min-height: 260px; }
+
+  .hero-num { font-size: 11rem; }
+  .ecg { height: 160px; }
+  .run-d .ecg-wrap { min-height: 160px; max-height: 420px; }
+  .run .ecg-c .ecg { height: 38px; }
+  .lanes { height: 120px; }
+  /* a 4K screen at 100%: the fleet map scaled with its ~760px column to 455px and left the swimlanes beside it a third
+     empty; capped, the map stays centred in its box and the row ends level */
+  .fleet { max-height: 340px; }
+  /* a 3000px page with the Approved strip across it (no console): a few approvals still use most of the width */
+  #approved > .acard { max-width: 960px; }
+  .links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .th-grid { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- limits (hub 1.18)
+   Under Slots: one row per limit with today / week / month, a bar under each capped one (the Today tiles' meter:
+   grey, yellow from 80 %, red at the cap) and when the periods reset. Phone: folded behind its own "More". */
+.lim .card-h { margin-bottom: .45rem; }
+.lim .card-h .lbl { margin: 0 auto 0 0; }
+.lim-tz { font-size: .72rem; color: var(--mut); white-space: nowrap; }
+.lim-more { display: none; }
+.lim-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .84rem; line-height: 1.25; }
+.lim-t thead th { font: 400 .68rem/1.2 var(--mono); color: var(--mut); text-transform: uppercase; text-align: left; padding: 0 .3rem .2rem; }
+.lim-t thead th.n { width: 4.4rem; }
+.lim-t th.n, .lim-t td.n { text-align: right; }
+.lim-t tbody th { text-align: left; font-weight: 500; padding: .1rem .3rem; color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lim-t tbody th small { display: block; font: 400 .68rem var(--mono); color: var(--mut); overflow: hidden; text-overflow: ellipsis; }
+.lim-t td.n { font: .8rem/1.25 var(--mono); font-variant-numeric: tabular-nums; padding: .1rem .3rem; color: var(--fg2); white-space: nowrap; }
+.lim-t tr.lg > * { border-top: 1px solid #1d1d22; padding-top: .3rem; }
+.lim-t tbody tr.lg:first-child > * { border-top: 0; padding-top: .1rem; }
+.lim-t tr.lsub th { padding-left: 1rem; font-weight: 400; font-size: .8rem; color: var(--fg2); }
+.lim-t tr.lc td { padding: .1rem .3rem .3rem; }
+.lim-cap { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.lim-cap .meter { flex: 0 0 22%; height: 6px; }
+.lim-ct { min-width: 0; font: .72rem/1.3 var(--mono); color: var(--mut); }
+.lim-ct.bad { color: var(--r); }
+.lim-foot { margin: .3rem 0 0; font-size: .72rem; color: var(--mut); }
+@media (max-width: 599px) {
+  .lim-more { display: flex; justify-content: center; width: 100%; min-height: 44px; text-align: center; }
+  #limits-card.more-open .lim-more { margin-bottom: .6rem; }
+  #limits-card:not(.more-open) .lim-x { display: none; }
+}
+@media (max-width: 380px) { .lim-t thead th.n { width: 3.6rem; } .lim-t td.n { font-size: .74rem; padding: .18rem .2rem; } }
+
+/* ---------------------------------------------------------------- context gauge + token waterfall (hub 1.26)
+   A running job's box on the flow board (and a job parked on its sub-jobs, in the Waiting list) gets one more line
+   (area g) under its step: "ctx", the gauge (the job's context against its model's
+   window; ticks at context_compact_pct, amber, and context_critical_pct, red; the faint part is the peak; a dashed
+   marker per compaction at the % before, a thin line back to the % after) and the numbers. It stays one line on a
+   phone (the numbers are cut first). The open row and an opened ledger row carry the token waterfall in a fold (shut
+   until opened): one
+   7px bar per turn (cache read, cache write, input, output, darkest to lightest), a dot over tool turns, a mark under
+   sub-agent turns, a dashed drop at each compaction, the running total as a line on its own scale. The SVG keeps its
+   pixel width and scrolls sideways inside its own box (newest turns in view first). Colour is status only: amber and
+   red for the two thresholds. */
+.run.has-ctx { grid-template-areas: "h h" "m tr" "s tr" "g g"; }
+.run.open.has-ctx { grid-template-areas: "h h" "m m" "s s" "g g" "d d"; grid-template-rows: auto auto auto auto minmax(0, 1fr); }
+.run > .ctx { grid-area: g; }
+.fw > .ctx { margin-top: .3rem; }
+.ctx { display: flex; align-items: center; gap: .45rem; min-width: 0; margin-top: .15rem; font-size: .72rem; color: var(--mut); white-space: nowrap; }
+.ctx-l { flex: none; font: 600 .66rem/1 var(--cond); text-transform: uppercase; letter-spacing: .12em; }
+/* the bar has a fixed share of the row, so every row's gauge is on the same scale; the numbers are cut first */
+.ctx-g { flex: 0 0 min(55%, 420px); height: 10px; display: block; }
+.ctx-v { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--fg2); font-size: .72rem; }
+.ctx-bg { fill: #1b1b20; }
+.ctx-pk { fill: #34343c; }
+.ctx-f { fill: var(--fg2); }
+.ctx-compact .ctx-f { fill: var(--y); }
+.ctx-critical .ctx-f { fill: var(--r); }
+.ctx-compact .ctx-v { color: var(--y); }
+.ctx-critical .ctx-v { color: var(--r); }
+.ctx-g line { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+.ctx-t1 { stroke: var(--y); }
+.ctx-t2 { stroke: var(--r); }
+.ctx-cp { stroke: var(--fg); stroke-dasharray: 2 1.5; }
+.ctx-cpl { stroke: var(--fg); opacity: .55; }
+/* hub 1.37: where Claude Code really compacts a job (autocompact_tokens), and the token fuse beside the gauge */
+.ctx-ac { stroke: var(--fg2); stroke-dasharray: 1 1; }
+.ctx-fz { flex: 0 1 auto; max-width: 34%; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--mut); font-size: .72rem; }
+.ctx-fz.fz-w { color: var(--y); }
+#fuse-box .unf-set summary { list-style: none; gap: .55rem; }
+#fuse-box .unf-set summary::-webkit-details-marker { display: none; }
+#fuse-box .unf-set summary::before { content: '▸'; color: var(--mut); transition: transform .15s; }   /* as Context today */
+#fuse-box .unf-set[open] summary::before { transform: rotate(90deg); }
+.jrow .more .ctx { margin: .4rem 0 .1rem; max-width: 560px; }
+.jrow { min-width: 0; }           /* a ledger grid item: an opened waterfall scrolls inside, never widens the row */
+.jrow .more { min-width: 0; }
+
+.wf { margin-top: .55rem; font-size: .8rem; color: var(--fg2); min-width: 0; }
+.wf summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; list-style: none; }
+.wf summary::-webkit-details-marker { display: none; }
+.wf summary::before { content: '▸'; color: var(--mut); transition: transform .15s; }
+.wf[open] summary::before { transform: rotate(90deg); }
+.wf summary .mono { font-size: .74rem; color: var(--fg2); }
+.wf summary:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.wf-k { font: 600 .82rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--mut); }
+.wf-s { overflow-x: auto; overflow-y: hidden; max-width: 100%; margin-top: .3rem; border: 1px solid var(--line); border-radius: 3px;
+        background: #0a0a0b; overscroll-behavior-x: contain; }
+.wf-g { display: block; }
+.wf-cr { fill: #3a3a42; } .wf-cw { fill: #6e6e78; } .wf-in { fill: #b4b4bc; } .wf-out { fill: #f4f4f6; }
+.wf-bar.sub rect { opacity: .55; }
+.wf-bar.on rect { opacity: 1; stroke: var(--fg); stroke-width: .8px; }
+.wf-subm { fill: var(--mut); }
+.wf-tool { fill: var(--fg2); }
+.wf-base { stroke: var(--line2); }
+line.wf-t1 { stroke: var(--y); stroke-dasharray: 4 3; opacity: .75; }
+line.wf-t2 { stroke: var(--r); stroke-dasharray: 4 3; opacity: .85; }
+.wf-g text { font: 9px/1 var(--mono); fill: var(--mut); }
+.wf-g text.wf-t1 { fill: var(--y); }
+.wf-g text.wf-t2 { fill: var(--r); }
+.wf-dl { stroke: var(--fg); stroke-dasharray: 3 2; }
+.wf-da { fill: var(--fg); }
+.wf-g text.wf-dt { fill: var(--fg); }
+.wf-drop.sub .wf-dl, .wf-drop.sub .wf-da { opacity: .45; }
+.wf-cum { fill: none; stroke: var(--fg); stroke-width: 1.2; opacity: .45; }
+.wf-g text.wf-ct { fill: var(--fg2); }
+.wf-lg { display: flex; flex-wrap: wrap; gap: .15rem .8rem; margin: .35rem 0 0; font-size: .68rem; color: var(--mut); }
+.wf-lg .sw { display: inline-block; width: .7em; height: .7em; margin-right: .3em; vertical-align: -.05em; border-radius: 1px; }
+.wf-lg .sw.wf-cr { background: #3a3a42; } .wf-lg .sw.wf-cw { background: #6e6e78; } .wf-lg .sw.wf-in { background: #b4b4bc; } .wf-lg .sw.wf-out { background: #f4f4f6; }
+.wf-tip { margin: .3rem 0 0; min-height: 1.35em; font-size: .72rem; color: var(--fg); overflow-wrap: anywhere; }
+.wf-sum { margin: .2rem 0 0; font-size: .7rem; color: var(--mut); overflow-wrap: anywhere; }
+.wf-msg { margin: .4rem 0; font-size: .78rem; }
+@media (max-width: 1099px), (pointer: coarse) { .wf summary { min-height: 44px; } }
+@media (max-width: 560px) {      /* the phone's .run grid ("h h" "m tr" "s s") plus the gauge line */
+  .run.has-ctx:not(.open) { grid-template-areas: "h h" "m tr" "s s" "g g"; }
+  .ctx-g { flex-basis: 52%; }
+  .ctx.has-fz { flex-wrap: wrap; row-gap: .1rem; }        /* hub 1.37: the fuse gets its own line on a phone */
+  .ctx.has-fz .ctx-fz { flex-basis: 100%; max-width: none; }
+}
+
+/* Context today (hub 1.26), under the Now running board (it fills from the Limits data; in the Limits card it made the
+   Slots + Limits column taller than Fleet / Approved beside it): one line, the jobs past each context threshold today,
+   which is the summary of a fold "tokens per day" (shut until opened): per worker a name and the numbers, then 30 day
+   bars (fresh input, cache read, output; the 23 older days faint, a dashed line before the last 7), one scale for all
+   workers. */
+.lim-tok { margin-top: .5rem; padding-top: .35rem; border-top: 1px solid #1d1d22; }
+.lim-tok .ltk { max-width: 760px; }
+.ltk summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; gap: .55rem; min-width: 0; list-style: none; }
+.ltk summary::-webkit-details-marker { display: none; }
+.ltk summary::before { content: '▸'; color: var(--mut); transition: transform .15s; }
+.ltk[open] summary::before { transform: rotate(90deg); }
+.ltk summary .mono { font-size: .68rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ltk-l { margin: 0 auto 0 0; font: 500 .84rem/1.25 var(--ui); color: var(--fg); white-space: nowrap; }
+.ltk-k { margin: .1rem 0 0; font-size: .66rem; }
+@media (max-width: 1099px), (pointer: coarse) { .ltk summary { min-height: 44px; } }
+.ltk-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n v" "g g"; align-items: baseline;
+         gap: .1rem .6rem; margin-top: .3rem; }
+.ltk-n { grid-area: n; min-width: 0; font: .76rem var(--mono); color: var(--fg2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ltk-v { grid-area: v; font-size: .68rem; color: var(--mut); white-space: nowrap; }
+.ltk-g { grid-area: g; display: block; width: 100%; height: 26px; }
+.ltk-cr { fill: #3a3a42; } .ltk-fr { fill: #b4b4bc; } .ltk-out { fill: #f4f4f6; }
+.ltk-g .old { opacity: .45; }
+.ltk-hit { fill: transparent; }
+.ltk-sep { stroke: var(--line2); stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
+.ltk-x { margin: 0; padding-right: .5rem; font-size: .72rem; color: var(--mut); }   /* off the card edge at 380 px */
+.ltk-y { color: var(--y); }
+.ltk-rr { color: var(--r); }
+.ltk-none { margin: .3rem 0 0; font-size: .76rem; }
+/* ---------------------------------------------------------------- API credit (hub 1.22)
+   Under Limits in the same column: what is left of the Console credit, a meter of what was spent since the reading,
+   a short key / value list (expiry, pace, today by spender, the console cap, the jobs' path, the next grant), the
+   credit_first switch in the head and a folded form for a new reading. */
+.cred .card-h { margin-bottom: .35rem; flex-wrap: wrap; row-gap: .3rem; }
+.cred .card-h .lbl { margin: 0 auto 0 0; }
+.cred-st { font-size: .72rem; color: var(--mut); white-space: nowrap; }
+.cred-st.bad { color: var(--r); }
+.cred-sw[aria-pressed="false"] { color: var(--y); border-color: var(--y); }
+.cred-sw[aria-disabled="true"], #cred-post[aria-disabled="true"] { color: var(--mut); cursor: progress; }
+.cred-num { margin: 0 0 .3rem; display: flex; align-items: baseline; flex-wrap: wrap; gap: .1rem .45rem; min-width: 0; }
+.cred-num b { font: 600 1.6rem/1.05 var(--cond); color: var(--fg); font-variant-numeric: tabular-nums; }
+.cred-of { font-size: .74rem; color: var(--mut); }
+.cred-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .12rem .7rem; margin: .5rem 0 0; font-size: .8rem; line-height: 1.3; }
+.cred-dl dt { color: var(--mut); font: 400 .68rem/1.9 var(--mono); text-transform: uppercase; }
+.cred-dl dd { margin: 0; min-width: 0; color: var(--fg2); font-size: .78rem; overflow-wrap: anywhere; }
+.cred-dl dd.bad { color: var(--r); } .cred-dl dd.warn { color: var(--y); }
+.cred-note { margin: .35rem 0 0; font-size: .78rem; color: var(--mut); }
+.cred-note:empty { display: none; }
+.cred-note.bad { color: var(--r); }
+.cred-read { margin-top: .45rem; font-size: .8rem; }
+.cred-read summary { cursor: pointer; color: var(--fg2); font: 600 .72rem/1.9 var(--cond); text-transform: uppercase; }
+.cred-read summary:focus-visible, .cred-sw:focus-visible, #cred-post:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+.cred-form { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .35rem; }
+.cred-form label { display: flex; align-items: center; gap: .35rem; color: var(--mut); font-size: .76rem; }
+.cred-form .cap { width: 6rem; min-height: 36px; padding: .25rem .5rem; border-radius: var(--r6); border: 1px solid var(--line2); background: var(--bg);
+  color: var(--fg); font: .84rem var(--mono); }
+.cred-form .cred-d { width: 10.5rem; }
+.cred-read .tile-err:empty { display: none; }
+.cred-sum { margin: .4rem 0 0; font-size: .74rem; color: var(--fg2); }
+.cred-sum:empty { display: none; }
+.cred-more { min-width: 3.6rem; justify-content: center; }
+#credit-card:not(.more-open) .cred-x { display: none; }
+#credit-card.view-sub .cred-read { display: none; }
+#credit-card .card-h { flex-wrap: wrap; row-gap: .4rem; }
+.cred-view:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+@media (min-width: 600px) {
+  .slots-col > #limits-card:not(:last-child) { margin-bottom: var(--cr-gap); }
+  .slots-col > #credit-card { flex: 0 0 auto; }
+}
+/*
+   (its map centres) and the Links row, shared, instead of all under Links. The no-fleet bands are left out by :not(.no-fleet); the #credit-card id inside :has() makes this rule (1,2,0) MORE
+   specific than every .cr-main band rule below (class-only), .idle:not(.calm) included, so its rows win there. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .cr-main:not(.no-fleet):has(#credit-card) { grid-template-rows: repeat(6, auto) minmax(0, 3fr) minmax(0, 2fr); }
+}
+/* ultra-wide, with the console (and Approved shown): the taller column also runs down beside the top of the elastic job
+   ledger (no fleet: Links under the column and the console) */
+@media (min-width: 1900px) {
+  .cr-main:not(.no-con):not(.no-fleet):not(.no-apr):not(.apr-none):has(#credit-card) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger slots console" "ledger fleet console" "ledger links console" "today today today" "svc svc svc"
+                         "threads threads threads"; }
+  .cr-main.no-fleet:not(.no-con):not(.no-apr):not(.apr-none):has(#credit-card) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger slots console" "ledger links links" "today today today" "svc svc svc" "threads threads threads"; }
+}
+@media (max-width: 599px) { #credit-card { order: 6; } }
+
+/*
+   Status bar + legend on top; three equal control tiles (auto-approver, auto-advisor, console agent), each with its
+   switch beside its name and a meter for its counter; then by hour, next up, done today and health.
+     ≥1900   tiles in three columns, by hour full width, next up · done today · health in three columns
+     1100+   tiles in three columns, by hour full width, next up · done today in two, health under them
+     <1100   the extras sit behind "More" (kept in localStorage); 600-899 the tiles in two columns, the third full
+             width; under 600 they become a sideways strip
+   From 900px the two closed folds at the bottom (Roles, Model evals) share one line instead of each leaving most of a
+   full-width line empty; opening either puts both back on their own full-width lines (the table needs the width). */
+.cr-today { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: .9rem 1.1rem 1rem; }
+.td-head { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.4rem; min-width: 0; }
+.td-head .lbl { margin: 0; }
+.td-head .today-bar { flex: 1 1 260px; min-width: 0; }
+.td-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; min-width: 0; }
+.td-tiles:focus { outline: none; }
+.tile { min-width: 0; display: flex; flex-direction: column; gap: .45rem; padding: .7rem .85rem .8rem; border: 1px solid var(--line); border-radius: var(--r6); background: #0b0b0d; }
+.tile-h { display: flex; align-items: center; gap: .6rem; min-width: 0; }
+.tile-n { margin: 0; min-width: 0; font: 600 1.2rem/1.1 var(--cond); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-st { flex: none; font: 600 .7rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; padding: .22rem .4rem; border: 1px solid currentColor; border-radius: 3px; }
+.tile-st:empty { display: none; }
+.tile-st.sw-on { color: var(--g); } .tile-st.sw-off { color: var(--mut); }
+.tile-sw { flex: none; margin-left: auto; min-height: 40px; padding: 0 .85rem; white-space: nowrap; }
+.tile-sw[aria-disabled="true"] { color: var(--mut); border-color: var(--line); cursor: progress; }
+.tile-sw:focus-visible, .cap-set:focus-visible, .td-more:focus-visible { outline: 2px solid var(--y); outline-offset: 2px; }
+.tile-num { margin: .2rem 0 0; display: flex; align-items: baseline; gap: .35rem; min-width: 0; font-size: .86rem; color: var(--mut); white-space: nowrap; }
+.tile-num b { font: 600 1.9rem/1 var(--cond); color: var(--fg); font-variant-numeric: tabular-nums; }
+.tile-of { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tile-num .pct { margin-left: auto; font: .78rem var(--mono); color: var(--fg2); }
+.tile-num .p-warn { color: var(--y); } .tile-num .p-bad { color: var(--r); }
+.meter { height: 8px; border-radius: 4px; background: #1b1b20; overflow: hidden; }
+.meter-f { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--fg2); transition: width .5s ease; }
+.meter.m-warn .meter-f { background: var(--y); } .meter.m-bad .meter-f { background: var(--r); }
+.tile-sub, .tile-note, .tile-when { margin: 0; min-width: 0; font-size: .78rem; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile-note { font-size: .84rem; }
+.tile-note.bad, .tile-sub.bad { color: var(--r); white-space: normal; }
+.tile-when { color: var(--mut); }
+.tile-sub:empty, .tile-note:empty, .tile-when:empty, .tile-err:empty, .tile-miss:empty { display: none; }
+.tile-err { margin: 0; font-size: .8rem; overflow-wrap: anywhere; }
+.tile-miss { margin: 0; font-size: .85rem; }
+.tile-x .tile-sw, .tile-x .tile-num, .tile-x .meter, .tile-x .tile-sub, .tile-x .tile-note, .tile-x .tile-when, .tile-x .tile-cap, .tile-x .held, .tile-x .ev-set { display: none; }
+.tile-load { margin: 0; font-size: .85rem; }
+.tile-cap { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-top: auto; padding-top: .2rem; }
+.tile-cap label { display: inline-flex; align-items: center; gap: .4rem; font: .74rem var(--mono); color: var(--mut); white-space: nowrap; }
+.tile-cap .cap { width: 5.6rem; min-height: 40px; padding: .3rem .55rem; border-radius: var(--r6); border: 1px solid var(--line2); background: var(--bg); font: .9rem var(--mono); }
+.tile-cap .mini { min-height: 40px; padding: 0 .85rem; }
+.cap-set[aria-disabled="true"] { color: var(--mut); cursor: progress; }
+/* hub 1.12: what still waits for the owner, a chip list under the auto-approver */
+.held { font-size: .8rem; color: var(--fg2); }
+.held summary { cursor: pointer; min-height: 34px; display: flex; align-items: center; gap: .45rem; list-style: none;
+                font: .72rem var(--mono); color: var(--mut); text-transform: uppercase; letter-spacing: .04em; }
+.held summary::-webkit-details-marker { display: none; }
+.held summary::before { content: "▸"; transition: transform .15s; }
+.held[open] summary::before { transform: rotate(90deg); }
+.held ul { list-style: none; margin: .15rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.held li { padding: .2rem .5rem; border: 1px solid var(--line2); border-radius: 4px; font-size: .78rem; line-height: 1.3; overflow-wrap: anywhere; }
+.held li small { color: var(--mut); font-size: .7rem; }
+.held .held-why { margin: .35rem 0 0; color: var(--mut); font-size: .72rem; line-height: 1.35; max-width: 70ch; }   /* hub 1.24 */
+
+.td-more { display: none; }
+.td-x { display: grid; gap: 1.1rem 1.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "tl tl" "next done" "health health"; min-width: 0; }
+.td-blk { min-width: 0; }
+.td-blk .sub-lbl { margin: 0 0 .55rem; }
+.sub-lbl .sub-note { font: .7rem var(--mono); text-transform: none; letter-spacing: 0; color: var(--mut); }
+.td-tl { grid-area: tl; } .td-next { grid-area: next; } .td-done { grid-area: done; } .td-health { grid-area: health; }
+.td-blk > div > p.muted { margin: 0; font-size: .86rem; }
+.td-more-n { margin: .4rem 0 0; font-size: .78rem; color: var(--mut); }
+
+/* by hour: one column per hour, events stacked (started, done, failed, needed you); later hours dashed */
+.tl { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; height: 92px; }
+.tl.tl-empty { display: block; height: auto; }
+.tl-h { display: flex; flex-direction: column; min-width: 0; border-radius: 2px; background: #ffffff06; }
+.tl-h.fut { background: none; outline: 1px dashed #1f1f24; outline-offset: -1px; }
+.tl-h.now { box-shadow: inset 0 0 0 1px var(--line2); }
+.tl-h.nodata { background: repeating-linear-gradient(135deg, #ffffff08 0 3px, transparent 3px 7px); }
+.tl-c { flex: none; height: 1.15rem; font: .68rem/1.15rem var(--mono); color: var(--fg2); text-align: center; overflow: hidden; }
+.tl-s { flex: 1 1 auto; display: flex; flex-direction: column-reverse; min-height: 0; padding: 0 2px 2px; gap: 1px; overflow: hidden; }
+.tl-s > span { display: block; flex: none; min-height: 3px; border-radius: 1px; }
+.s-start { background: #8a8a94; }
+.tl-x { position: relative; height: 1.2em; margin-top: .25rem; font-size: .68rem; color: var(--mut); }
+.tl-x span { position: absolute; padding-left: 2px; }
+.tl-legend { margin-top: .45rem; }
+
+/* next up and done today: one line per job (next up adds what it waits for) */
+.nx, .dn { list-style: none; margin: 0; padding: 0; }
+.nx li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .1rem .6rem; align-items: baseline; padding: .38rem .1rem; border-top: 1px solid #1d1d22; }
+.nx li:first-child, .dn li:first-child { border-top: 0; }
+.nx-id, .dn-id { font: 600 1.02rem/1.2 var(--cond); font-variant-numeric: tabular-nums; }
+.nx-g, .dn-g { min-width: 0; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nx-r { font: .74rem var(--mono); color: var(--mut); white-space: nowrap; }
+.nx-w { grid-column: 2 / -1; display: flex; align-items: center; gap: .45rem; min-width: 0; font: .76rem var(--mono); color: var(--fg2); white-space: nowrap; overflow: hidden; }
+.nx-w i { font-style: normal; color: var(--mut); }
+.nx-w.go { color: var(--g); } .nx-w.go i { color: var(--g); }
+.nx-w.idle { color: var(--mut); }
+.nx-w .tag { padding: .12rem .35rem; font-size: .62rem; }
+.dn li { display: grid; grid-template-columns: 11px auto minmax(0, 1fr) auto 4.6rem; gap: .6rem; align-items: center; min-height: 36px; padding: .15rem .1rem; border-top: 1px solid #1d1d22; }
+.dn-o { font: .74rem var(--mono); color: var(--mut); white-space: nowrap; }
+.dn-o.bad { color: var(--r); }
+.dn .pr { justify-self: end; display: inline-flex; align-items: center; min-height: 32px; padding: 0 .45rem; border: 1px solid var(--line2); border-radius: 4px;
+          font: .74rem var(--mono); color: var(--fg); text-decoration: none; white-space: nowrap; }
+.dn .pr:hover { border-color: var(--mut); background: #ffffff0a; }
+
+/* health: workers, pipelines, chats as LED chips */
+.hl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .5rem 1rem; align-items: baseline; }
+.hl dt { font: 600 .72rem/1 var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--mut); }
+.hl dd { margin: 0; display: flex; flex-wrap: wrap; gap: .35rem 1.2rem; min-width: 0; }
+.hl-i { display: inline-flex; align-items: center; gap: .45rem; min-width: 0; font-size: .86rem; }
+.hl-i b { font-weight: 500; white-space: nowrap; }
+.hl-i .mono { font-size: .74rem; color: var(--fg2); }
+.hl dd > .muted { font-size: .82rem; }
+
+@media (min-width: 1900px) {
+  .td-x { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, .8fr); grid-template-areas: "tl tl tl" "next done health"; gap: 1.2rem 2rem; }
+  .tl { height: 110px; }
+  .td-tiles { align-items: start; }   /* a short tile ends at its content instead of stretching to the tallest */
+  .hl { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .hl dd { flex-direction: column; gap: .3rem; margin-bottom: .45rem; }
+}
+@media (max-width: 1099px) {
+  .td-more { display: flex; justify-content: center; width: 100%; min-height: 44px; text-align: center; }
+  .tile-sw, .tile-cap .mini, .tile-cap .cap, .held summary, .dn .pr { min-height: 44px; }   /* touch sizes below 1100px, like the panel's other controls */
+  #t-status:not(.more-open) .td-x { display: none; }
+  .td-x { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tl" "next" "done" "health"; }
+}
+@media (max-width: 899px) {
+  .cr-today { gap: .75rem; }
+  /* Roles and Model evals: two 44px fold rows read as one list, not two lines floating in the card's gaps */
+  .cr-today > .roles { margin-top: -.3rem; }
+  .cr-today > .roles + .roles { margin-top: -.75rem; }
+}
+/*
+   cut off at the card's edge; tiles in a row share its height */
+@media (min-width: 600px) and (max-width: 899px) {
+  .td-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .td-tiles > .tile:nth-child(3):last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) {
+  .td-tiles { display: flex; gap: .6rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-bottom: .35rem; scrollbar-width: thin; }
+  .td-tiles { align-items: flex-start; }            /* each tile its own height: no empty band under a short one */
+  .tile { flex: 0 0 min(300px, 86%); scroll-snap-align: start; }
+}
+@media (max-width: 560px) {
+  .cr-today { padding: .75rem .8rem .8rem; }
+  .td-head { gap: .4rem .9rem; }
+  .td-head .today-bar { flex-basis: 100%; order: 3; }
+  .tile { gap: .35rem; padding: .6rem .7rem .65rem; }
+  .tile-n { font-size: 1.1rem; }
+  .tile-num b { font-size: 1.6rem; }
+  .tl { height: 72px; gap: 2px; }
+  .tl-c { font-size: .6rem; }
+  .tl-x .x3 { display: none; }
+  .dn li { grid-template-columns: 11px auto minmax(0, 1fr) auto; }
+  .dn-o { grid-column: 3; grid-row: 2; }
+  .dn .pr { grid-column: 4; grid-row: 1 / span 2; }
+  .dn .pr-none { display: none; }
+  .nx-r { display: none; }
+}
+
+/*
+   index.php leaves out the spend KPI and the console card when `console` is off and the fleet card when `fleet` is
+   off, and marks .cr-kpis.k3, .cr-main.no-con and .cr-main.no-fleet so the grids close up instead of keeping an empty
+   cell. A full install has none of these classes, so nothing below applies to it. */
+.cr-kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1099px) {
+  .cr-kpis.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cr-kpis.k3 > :last-child { grid-column: 1 / -1; }
+}
+/*
+   ≥1900 rules alone left an empty Console or Fleet cell on tablets and desktops, and lost to the .idle / .calm rules).
+   One rule per band, module set and state, written out whole so each reads as the page it draws:
+     S  nothing idle or calm (the base areas)       C  .calm:not(.idle): running, nothing waiting
+     IC .idle.calm: nothing running or waiting      I  .idle:not(.calm): nothing running, something waiting
+   Specificity: a module class plus the state's own classes always outranks the band's state rule for that state
+   (.no-con.idle.calm 4 > .idle.calm 3; .no-con:not(.calm) only meets the base areas); both modules outrank either alone;
+   the ≥1900 .apr-none / .no-apr pairings add one more, with .no-apr last (a hidden card wins). hub_layout_check.py --modules all renders every combination. */
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  /* no console: the ledger beside Links */
+  .cr-main.no-con:not(.idle):not(.calm), .cr-main.no-con.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "lanes lanes"
+                         "ledger links" "threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "lanes lanes"
+                         "ledger links" "threads threads"; }
+  .cr-main.no-con.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "lanes lanes"
+                         "ledger links" "threads threads"; }
+  /* no fleet: Links beside the slot ring, the ledger beside the console */
+  .cr-main.no-fleet:not(.idle):not(.calm), .cr-main.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots links" "lanes lanes"
+                         "ledger console" "threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots links" "lanes lanes"
+                         "ledger console" "threads threads"; }
+  .cr-main.no-fleet.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots links" "lanes lanes"
+                         "ledger console" "threads threads"; }
+  /* neither */
+  .cr-main.no-con.no-fleet:not(.idle):not(.calm), .cr-main.no-con.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots links" "lanes lanes"
+                         "ledger ledger" "threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots links" "lanes lanes"
+                         "ledger ledger" "threads threads"; }
+  .cr-main.no-con.no-fleet.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots links" "lanes lanes"
+                         "ledger ledger" "threads threads"; }
+}
+
+/* desktop, 1100-1899 (a mouse; the touch rules below follow it) */
+@media (min-width: 1100px) and (max-width: 1899px) {
+  .cr-main.no-con:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  /* running, nothing waiting: the ledger (elastic) takes the console's place in the side column */
+  .cr-main.no-con.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+}
+/* landscape tablets (touch, 1100-1899): the same areas */
+@media (pointer: coarse) and (min-width: 1100px) and (max-width: 1899px) {
+  .cr-main.no-con:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+}
+
+/* ultra-wide, 1900+: without the console two columns (the work | Slots, Fleet, Links), Running and Waiting full width
+   on top as everywhere; without the fleet the ledger takes both left columns and Links goes under the console. */
+@media (min-width: 1900px) {
+  .cr-main.no-con { grid-template-columns: minmax(0, 1.75fr) minmax(400px, 1fr); }
+  .cr-main.no-con:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.idle.calm.apr-none {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.idle.calm.no-apr {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "lanes slots" "ledger slots" "ledger fleet" "ledger links"
+                         "today today" "svc svc" "threads threads"; }
+  .cr-main.no-con.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger ledger console" "ledger ledger links" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger ledger console" "ledger ledger links" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr apr console" "lanes slots console"
+                         "ledger slots console" "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "lanes slots console" "ledger slots console"
+                         "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger ledger console" "ledger ledger links" "today today today" "svc svc svc" "threads threads threads"; }
+  /* neither: Links moves into the side column (beside the slot ring when idle and calm) */
+  .cr-main.no-con.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr apr" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm, .cr-main.no-con.no-fleet.idle.calm.apr-none, .cr-main.no-con.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr apr" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr apr" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+}
+
+/* ---------------------------------------------------------------- Limits under Slots (hub 1.18)
+   Slots and Limits share the slots area (.slots-col), which makes that column about 580px tall. Where the area used to
+   sit beside cards that can't grow (the idle Running card, a one-line Waiting card, Links, an empty Approved list), it
+   now runs down beside more cards, or beside a card that grows by design (the job ledger and the console log scroll
+   inside; the fleet map centres). A row written minmax(0, 1fr) in grid-template-rows takes all the height a spanning
+   area adds, so the cards in the other rows keep their own. Each rule repeats its band's state rule whole, with the
+   module variants after it (same specificity order as the module block above: a module class outranks the plain
+   state, a second module or .apr-none / .no-apr outranks one). The same rules give an empty Approved list (one line,
+   .apr-none) a place beside the column instead of a full-width row of its own. */
+
+/*
+   console (its log takes the height), without either with the ledger and Links. Nothing running but something waiting:
+   Fleet (or the console) beside the column in a row that takes the rest, under Running and Waiting. */
+@media (min-width: 600px) and (max-width: 1099px) {
+  .cr-main:not(.idle):not(.calm), .cr-main.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "slots links"
+                         "lanes lanes" "ledger console" "threads threads"; }
+  .cr-main.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "slots links"
+                         "lanes lanes" "ledger console" "threads threads"; }
+  .cr-main.idle.calm.apr-none {      /* an empty Approved list (one line) beside the top of the column */
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "today today" "svc svc" "slots apr" "slots fleet" "slots links"
+                         "lanes lanes" "ledger console" "threads threads"; }
+  .cr-main.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "slots links"
+                         "lanes lanes" "ledger console" "threads threads";
+    grid-template-rows: none; }
+  /* no console */
+  .cr-main.no-con:not(.idle):not(.calm), .cr-main.no-con.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "slots links"
+                         "lanes lanes" "ledger ledger" "threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "slots links"
+                         "lanes lanes" "ledger ledger" "threads threads"; }
+  .cr-main.no-con.idle.calm.apr-none {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "today today" "svc svc" "slots apr" "slots fleet" "slots links"
+                         "lanes lanes" "ledger ledger" "threads threads"; }
+  .cr-main.no-con.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots fleet" "slots links"
+                         "lanes lanes" "ledger ledger" "threads threads";
+    grid-template-rows: none; }
+  /* no fleet: the console beside the column, its log elastic (it scrolls inside) */
+  .cr-main.no-fleet:not(.idle):not(.calm), .cr-main.no-fleet.calm:not(.idle) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots console" "lanes lanes"
+                         "ledger links" "threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots console" "lanes lanes"
+                         "ledger links" "threads threads"; }
+  .cr-main.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "today today" "svc svc" "slots apr" "slots console" "lanes lanes"
+                         "ledger links" "threads threads";
+    grid-template-rows: repeat(6, auto) minmax(0, 1fr) repeat(3, auto); }
+  .cr-main.no-fleet.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots console" "lanes lanes"
+                         "ledger links" "threads threads";
+    grid-template-rows: none; }
+  .cr-main.no-fleet #t-console .cs-log { flex: 1 1 0; max-height: none; }
+  /* neither: the ledger beside the column and Links */
+  .cr-main.no-con.no-fleet:not(.idle):not(.calm), .cr-main.no-con.no-fleet.calm:not(.idle), .cr-main.no-con.no-fleet.idle:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots ledger" "links ledger"
+                         "lanes lanes" "threads threads";
+    grid-template-rows: none; }
+  .cr-main.no-con.no-fleet.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "apr apr" "kpis kpis" "today today" "svc svc" "slots ledger" "links ledger"
+                         "lanes lanes" "threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "today today" "svc svc" "slots apr" "slots ledger" "links ledger"
+                         "lanes lanes" "threads threads";
+    grid-template-rows: repeat(6, auto) minmax(0, 1fr) repeat(3, auto); }
+}
+
+/* desktop, 1100-1899 (a mouse), every state: under Running and Waiting the column runs down beside Approved, the KPI
+   tiles, Services and the swimlanes; the elastic ledger then pairs with Fleet, Console and Links. Approved hidden:
+   beside the KPI tiles, Services and the swimlanes. */
+@media (min-width: 1100px) and (max-width: 1899px) {
+  .cr-main {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  /* the same with the Approved card hidden (an empty row beside the column would open a hole) */
+  .cr-main.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger links" "threads threads threads"; }
+  .cr-main.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger links" "threads threads threads"; }
+}
+
+/* landscape tablets (touch, 1100-1899): the desktop areas above, written out for the touch block's own rules */
+@media (pointer: coarse) and (min-width: 1100px) and (max-width: 1899px) {
+  .cr-main {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger links" "threads threads threads"; }
+  /* nothing running or waiting, an empty Approved list (one line): the column runs on beside the KPI tiles and Services */
+  .cr-main.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger console" "ledger ledger links"
+                         "threads threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger fleet" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger console" "ledger ledger links" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "apr apr slots" "kpis kpis slots" "svc svc slots" "today today today"
+                         "lanes lanes links" "ledger ledger ledger" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis slots" "svc svc slots" "lanes lanes slots"
+                         "today today today" "ledger ledger links" "threads threads threads"; }
+}
+
+/* ultra-wide, 1900+, every state: under Running, Waiting and the KPI tiles the column runs down beside Approved and
+   the swimlanes (Approved hidden: beside the swimlanes and the top of the elastic ledger). */
+@media (min-width: 1900px) {
+  .cr-main {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger fleet console" "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-con:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-fleet:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger ledger console" "ledger ledger links" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-con.no-fleet:not(.calm) {   /* Links under the slot column, beside the elastic ledger */
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr apr" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "lanes slots console" "ledger slots console"
+                         "ledger fleet console" "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-con.no-apr:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "lanes slots" "ledger slots" "ledger fleet" "ledger links"
+                         "today today" "svc svc" "threads threads"; }
+  .cr-main.no-fleet.no-apr:not(.calm) {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "lanes slots console" "ledger slots console"
+                         "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.no-apr:not(.calm) {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr apr" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger fleet console" "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr apr console" "lanes slots console"
+                         "ledger slots console" "ledger fleet console" "ledger links console" "today today today" "svc svc svc"
+                         "threads threads threads"; }
+  .cr-main.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "lanes slots console" "ledger slots console"
+                         "ledger fleet console" "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-con.idle.calm {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.idle.calm.apr-none {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "lanes slots" "ledger fleet" "ledger links" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.idle.calm.no-apr {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "lanes slots" "ledger slots" "ledger fleet" "ledger links"
+                         "today today" "svc svc" "threads threads"; }
+  .cr-main.no-fleet.idle.calm {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr slots console" "lanes slots console"
+                         "ledger ledger console" "ledger ledger links" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "apr apr console" "lanes slots console"
+                         "ledger slots console" "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero hero" "wait wait wait" "kpis kpis kpis" "lanes slots console" "ledger slots console"
+                         "ledger links console" "today today today" "svc svc svc" "threads threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm, .cr-main.no-con.no-fleet.idle.calm.no-apr {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr apr" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+  .cr-main.no-con.no-fleet.idle.calm.apr-none {
+    grid-template-areas: "hero hero" "wait wait" "kpis kpis" "apr slots" "ledger slots" "ledger links" "lanes lanes" "today today"
+                         "svc svc" "threads threads"; }
+}
+
+/*
+   Touch screens (any width: a 1366px iPad too) and narrow windows: every control is at least 44px. #cp outranks
+   cp-threads.css, which loads later and sets 34px controls from 1100px for a mouse. */
+@media (pointer: coarse), (max-width: 1099px) {
+  #cp .mini, #cp .chip, #cp .tile-sw, #cp .tile-cap .cap, #cp .held summary, #cp .dn .pr, #cp .acard .lk summary,
+  #cp .roles summary, #cp .ev-set summary, #cp .ev-row .mini, #cp .ev-row .cap, #cp .ch-act .mini, #cp .ch-move, #cp .th-route input, #cp .th-route button,
+  #cp .cred-read summary, #cp .cred-form .cap, #cp .cred-more, #cp .cred-sw, #cp .cred-view, #cp .unf-sl a, #cp .unf-nt { min-height: 44px; }
+  #cp .unf-sl a { min-width: 44px; justify-content: center; }
+  #cp .unf-sw a { margin: 0 -.45rem; }     /* an inline successor link: the 44px target without the gaps beside it */
+  #cp .cred-read summary { line-height: 44px; }
+  #cp .ch-mini .ch-link, #cp .ch-top .ch-link { min-height: 44px; line-height: 44px; }
+  /* the Waiting card's Full goal / proposal / override toggles: a 44px target that takes the old 32px of layout
+     */
+  #cp .wcard details summary, #cp .xthreads a { min-height: 44px; margin-block: -6px; }
+  #cp .th-oname { min-height: 44px; display: inline-flex; align-items: center; text-align: left; }
+  .cr-tabs a { min-width: 44px; justify-content: center; }
+}
+/* a phone: seven tab labels in 358px, tighter type, and the row scrolls sideways if they still do not fit */
+@media (max-width: 599px) {
+  .cr-tabs { overflow-x: auto; scrollbar-width: none; }
+  .cr-tabs a { flex: none; font-size: .85rem; letter-spacing: .06em; }
+}
+
+/* the job ledger in a narrow slot (a phone, or the middle column on an ultra-wide screen): the phone's row, by the
+   card's own width. The skill stays in the open row's details line. */
+#ledger-card { container-type: inline-size; }
+@container (max-width: 560px) {
+  .jrow > button { grid-template-columns: 12px 3rem minmax(0, 1fr) auto; gap: .55rem; }
+  .jrow .sk { display: none; }
+  .jrow .apr { margin-left: calc(12px + 3rem + 1.1rem); }
+  .jrow .more { padding-left: .2rem; }
+}
+
+/* ==================================================================================================================
+   when it was its own stylesheet linked right after this one (a packaged hub ships a fixed list of panel files).
+   ================================================================================================================== */
+/*
+   Left: a rail of slots per worker (the worker PC, the console agent, the hub server runner, any other worker), each
+   running job in its slot, free and paused slots as thin placeholders, the owner as the last stop. Right: what waits,
+   each job joined to what holds it. Colour is status only, as in cp.css: an edge is green while its blocker runs with
+   a fresh heartbeat (and only then moves), grey when the blocker is quiet or a pool, yellow when it is the owner; the dash
+   says the kind (solid: a lock; dashed: a slot or a reviewer; dotted: a sub-job, a continuation or a queue order).
+   From 960px the edges are an SVG across the gutter; narrower, the board stacks and each waiting job reads its edges
+   */
+
+.flow { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; flex: 1 1 auto; align-content: start; }
+.fl-edges { position: absolute; left: 0; top: 0; display: none; pointer-events: none; overflow: visible; z-index: 0; }
+.fl-lanes, .fl-wait { position: relative; z-index: 1; display: grid; gap: .9rem; min-width: 0; align-content: start; }
+
+/* a worker: its name and load, then its slots on a rail */
+.fl-wh, .fl-qh { display: flex; align-items: center; gap: .5rem; min-width: 0; margin: 0 0 .45rem;
+                 font: 600 .78rem/1.2 var(--cond); text-transform: uppercase; letter-spacing: .14em; color: var(--fg2); }
+.fl-wc { margin-left: auto; font-size: .7rem; letter-spacing: 0; text-transform: none; color: var(--mut); font-weight: 400;
+         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fl-wn { flex: 0 0 auto; }
+.fl-w > .fl-wh { padding-right: .7rem; }      /* room for the edges' start dot at the right end */
+.fl-slots { list-style: none; margin: 0 0 0 5px; padding: 0 0 0 .55rem; display: grid; gap: .4rem; border-left: 1px solid var(--line2); }
+.fl-slot { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+/* the slot number sits on the rail, a tick to the job */
+.fl-sn { position: absolute; left: calc(-.55rem - 5px - .5em); top: .62rem; width: 1.1em; padding: 1px 0; text-align: center; font-size: .66rem;
+         line-height: 1; color: var(--mut); background: var(--card); }
+.fl-free { display: flex; align-items: center; min-height: 30px; padding: 0 .7rem; border: 1px dashed var(--line); border-radius: var(--r6);
+           font-size: .7rem; color: var(--mut); }
+.fl-slot.paused .fl-free { border-style: dotted; color: color-mix(in srgb, var(--r) 70%, var(--mut)); }
+.fl-slot.free .fl-sn, .fl-slot.paused .fl-sn { top: .5rem; }
+.fl-slot > .run { margin: 0; }
+/* opaque on the board: a box sliding to its new place (FLIP) never shows the one under it */
+.flow .run, .flow .fw { background: var(--card); }
+.run.is-live { border-color: color-mix(in srgb, var(--g) 22%, var(--line)); }
+.run-m .run-up { color: var(--fg); border-color: var(--line2); }
+.run-hold .gk { font-size: .74rem; }
+.fl-own .fl-wh { margin: 0; padding: .55rem .7rem; border: 1px dashed color-mix(in srgb, var(--y) 45%, var(--line)); border-radius: var(--r6); }
+
+/* the waiting column */
+.fl-qh { margin-bottom: .45rem; }
+.fl-q { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.fw { position: relative; min-width: 0; min-height: 44px; padding: .45rem .6rem .45rem .7rem; border: 1px solid var(--line); border-left-width: 2px;
+      border-radius: var(--r6); background: #0a0a0bd9; outline-offset: 1px; }
+.fw.t-live { border-left-color: var(--g); }
+.fw.t-you { border-left-color: var(--y); }
+.fw.t-go { border-left-color: color-mix(in srgb, var(--g) 50%, var(--line)); }
+.fw-why { display: grid; gap: .15rem; font-size: .7rem; line-height: 1.35; color: var(--fg2); }
+.fw-e { display: flex; align-items: baseline; gap: .4rem; min-width: 0; overflow-wrap: anywhere; }
+.fw-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--grey); transform: translateY(-1px); }
+.fw-e.live .fw-dot { background: var(--g); }
+.fw-e.k-owner, .fw-e.you { color: var(--y); }
+.fw-e.k-owner .fw-dot, .fw-e.you .fw-dot { background: var(--y); }
+.fw-e.k-go { color: var(--fg); }
+.fl-cd { font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+.fw-h { display: flex; align-items: center; gap: .45rem; min-width: 0; margin-top: .3rem; }
+.fw-h b { flex: 0 0 auto; font: 700 1.05rem/1 var(--cond); font-variant-numeric: tabular-nums; }
+.fw-t { min-width: 0; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fw-m { display: flex; flex-wrap: wrap; gap: .1rem .5rem; margin-top: .2rem; font-size: .66rem; color: var(--mut); }
+.fw-th { padding: 0 .3rem; border: 1px solid var(--line); border-radius: 3px; }
+.fl-more, .fl-none { margin: .3rem 0 0; font-size: .72rem; }
+
+/* the edges (SVG, from 960px) */
+.fe path { fill: none; stroke: var(--line2); stroke-width: 1.5; }
+.fe circle { fill: var(--line2); }
+.fe.k-slot path, .fe.k-review path, .fe.k-go path, .fe.k-cap path, .fe.k-reserve path, .fe.k-runner path { stroke-dasharray: 4 4; }
+.fe.k-sub path, .fe.k-gate path, .fe.k-cont path, .fe.k-after path, .fe.k-ahead path { stroke-dasharray: 1.5 4; stroke-linecap: round; }
+.fe.you path { stroke: color-mix(in srgb, var(--y) 70%, transparent); }
+.fe.you circle { fill: var(--y); }
+.fe.live path { stroke: var(--g); stroke-dasharray: 6 5; animation: fl-march 1s linear infinite; }
+.fe.live circle { fill: var(--g); }
+@keyframes fl-march { to { stroke-dashoffset: -11; } }
+.fl-edges { transition: opacity .2s; }
+.flow.settle .fl-edges { opacity: 0; }
+
+/* point at or focus a job: its edges and the jobs at their other ends come forward */
+.flow.fl-hi-on .fe { opacity: .22; }
+.flow.fl-hi-on .fe.fl-hi { opacity: 1; }
+.flow.fl-hi-on .fe.fl-hi path { stroke-width: 2.25; }
+.flow.fl-hi-on .fw.fl-hi, .flow.fl-hi-on .run.fl-hi { border-color: var(--fg2); }
+.fw:focus-visible { outline: 2px solid var(--fg); }
+
+@media (min-width: 960px) {
+  .flow { grid-template-columns: minmax(0, 1fr) clamp(290px, 32%, 430px); column-gap: 76px; align-items: start; }
+  .fl-edges { display: block; }
+}
+/* narrower: lanes, then the waiting list; every edge reads inline on its job */
+@media (max-width: 959px) {
+  .fl-qh { margin-top: .2rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+}
+@media (max-width: 560px) {
+  .flow { gap: .9rem; }
+  .fl-slots { padding-left: .45rem; }
+  .fl-sn { left: calc(-.45rem - 5px - .5em); }
+  .fw-t { font-size: .82rem; }
+}
+
+/*
+   console's site plan (sheet A-01) of the hub's threads and chats. Its strokes and fills are the console's; its one
+   accent (centre, threads active today, the picked lot) is the panel's orange (--t-fw). Full width under the grid
+   bands; the map fills the block, the Record card sits beside it from 1100px and under it below. */
+.mp-band { max-width: 1720px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+.mp { --acc: var(--t-fw); }
+.mp-meta { font-size: .72rem; color: var(--mut); margin: 0; }
+.mp-note { margin: 0 0 .7rem; font-size: .85rem; color: var(--mut); }
+.mp-note.mp-err { color: var(--r); }
+.mp-body { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; height: clamp(560px, calc(100vh - 9rem), 1100px); }
+.mp-view { position: relative; min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--r6); overflow: hidden; background: #090a0c; }
+.mp-plan { display: block; width: 100%; height: 100%; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.mp-plan.drag { cursor: grabbing; }
+.mp-plan .gl { fill: none; stroke: #14161a; stroke-width: 1; }
+.mp-plan .gh { fill: none; stroke: #1c1f25; stroke-width: 1.4; }
+.mp-plan .bound { fill: none; stroke: #3a3b42; stroke-width: 2; stroke-dasharray: 26 9 4 9; }
+.mp-plan .road { fill: none; stroke: #1b1c21; stroke-width: 24; stroke-linecap: round; }
+.mp-plan .cl { fill: none; stroke: #45464e; stroke-width: 1.3; stroke-dasharray: 11 13; }
+.mp-plan .path { stroke: #26272d; stroke-width: 6; stroke-linecap: round; }
+.mp-plan .hubn, .mp-plan .lot { cursor: pointer; }
+.mp-plan .hubn .outer { fill: #0c0c0d; stroke: #77756f; stroke-width: 1.6; }
+.mp-plan .hubn .inner { fill: #17171a; stroke: #77756f; stroke-width: 1; }
+.mp-plan .hubn.warm .outer, .mp-plan .hubn.warm .inner { stroke: var(--fg); }
+.mp-plan .hubn.hot .outer { stroke: var(--acc); stroke-width: 3; }
+.mp-plan .hubn.hot .inner { stroke: var(--acc); fill: #2a160b; }
+.mp-plan .hubn.sel .outer { stroke: #fff; stroke-width: 4; }
+.mp-plan .hubn:hover .outer, .mp-plan .lot:hover rect { stroke: #fff; }
+.mp-plan .cnt { fill: var(--fg); font: 600 15px var(--mono); text-anchor: middle; pointer-events: none; }
+.mp-plan .lbl { fill: var(--fg); font: 600 12.5px var(--mono); text-anchor: middle; letter-spacing: .07em; text-transform: uppercase; pointer-events: none;
+                paint-order: stroke; stroke: #090a0c; stroke-width: 5px; margin: 0; }
+.mp-plan .lbl2 { fill: var(--mut); font: 10.5px var(--mono); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #090a0c; stroke-width: 4px; }
+.mp-plan .lotl { fill: #b9b6af; font: 10.5px var(--mono); pointer-events: none; paint-order: stroke; stroke: #090a0c; stroke-width: 4px; }
+.mp-plan .lot rect { fill: #1a1a1e; stroke: #8d8b85; stroke-width: 1.3; }
+.mp-plan .lot.sel rect { fill: var(--acc); stroke: #fff; stroke-width: 2; }
+.mp-plan .center .outer { fill: #0c0c0d; stroke: var(--acc); stroke-width: 3; }
+.mp-plan .center .inner { fill: #140f0b; stroke: var(--acc); stroke-width: 1; stroke-dasharray: 3 5; }
+.mp-plan .center text { fill: var(--fg); font: 600 14px var(--mono); text-anchor: middle; letter-spacing: .14em; pointer-events: none; }
+.mp-plan .center text.s { fill: var(--mut); font: 10px var(--mono); letter-spacing: .1em; }
+.mp-tools { position: absolute; top: .6rem; right: .6rem; display: flex; gap: .35rem; }
+.mp-tools .mini { background: rgba(10, 10, 11, .85); min-width: 34px; justify-content: center; }
+.mp-compass { position: absolute; top: .6rem; left: .7rem; pointer-events: none; }
+.mp-compass path { fill: none; stroke: var(--fg2); stroke-width: 1.4; }
+.mp-compass text { fill: var(--fg2); font: 600 9px var(--mono); text-anchor: middle; }
+.mp-legend { position: absolute; left: .7rem; bottom: .6rem; font-size: .7rem; color: var(--mut); background: rgba(10, 10, 11, .85);
+             border: 1px solid var(--line); border-radius: var(--r6); padding: .4rem .55rem; pointer-events: none; }
+.mp-legend div { display: flex; align-items: center; line-height: 1.7; }
+.mp-k-plaza { display: inline-block; flex: none; width: 11px; height: 11px; border: 1.5px solid #77756f; background: #17171a; margin-right: .5rem; }
+.mp-k-plaza.hot { border-color: var(--t-fw); background: #2a160b; }
+.mp-k-lot { display: inline-block; flex: none; width: 7px; height: 11px; border: 1px solid #8d8b85; margin: 0 .5rem 0 2px; }
+.mp-side { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.mp-card { border: 1px solid var(--line); border-radius: var(--r6); padding: .8rem .9rem; margin-bottom: 1rem; overflow-wrap: anywhere; }
+.mp-card .lbl, .mp-idx-h { margin-bottom: .6rem; }
+.mp-hint { margin: 0; font-size: .85rem; }
+.mp-kind { font: 600 .72rem/1.2 var(--cond); text-transform: uppercase; letter-spacing: .12em; color: var(--mut); margin-bottom: .35rem; }
+.mp-title { font-weight: 600; font-size: 1.02rem; line-height: 1.3; margin-bottom: .45rem; }
+.mp-title .th-tag { display: inline-block; font-family: var(--mono); margin-right: .45rem; padding: 0 .3rem; border: 1px solid var(--line2); border-radius: 3px; }
+.mp-sum { margin: 0 0 .6rem; font-size: .86rem; color: var(--fg2); max-height: 9.5em; overflow: auto; }
+.mp-kv { display: flex; gap: .6rem; font-size: .84rem; padding: .18rem 0; border-top: 1px solid var(--line); }
+.mp-k { color: var(--mut); width: 6.5rem; flex: none; }
+.mp-v { min-width: 0; }
+.mp-head { font: 600 .72rem/1 var(--cond); text-transform: uppercase; letter-spacing: .12em; color: var(--mut); margin: .8rem 0 .4rem; }
+.mp-none { margin: 0; font-size: .84rem; }
+.mp-job { display: grid; grid-template-columns: 12px auto 1fr; gap: .1rem .5rem; align-items: center; font-size: .84rem; padding: .25rem 0; }
+.mp-jgoal { grid-column: 2 / -1; color: var(--fg2); font-size: .8rem; }
+.mp-jst { color: var(--mut); }
+.mp-open { display: inline-flex; align-items: center; min-height: 40px; margin-top: .6rem; padding: 0 .8rem; border: 1px solid var(--acc); border-radius: var(--r6);
+           color: var(--fg); text-decoration: none; font: 600 .78rem/1 var(--cond); text-transform: uppercase; letter-spacing: .12em; }
+.mp-open:hover { background: #2a160b; }
+.mp-idx { flex: 1 1 0; min-height: 8rem; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--r6); }
+.mp-it { display: flex; align-items: center; gap: .2rem; width: 100%; min-height: 40px; padding: .35rem .6rem; background: none; border: 0;
+         border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; font-size: .84rem; }
+.mp-it:hover, .mp-it.on { background: #16161a; }
+.mp-it.on { box-shadow: inset 3px 0 0 var(--acc); }
+.mp-it-l { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-it-m { flex: none; font-size: .72rem; color: var(--mut); }
+@media (max-width: 1099px) {
+  .mp-band { padding: 0 .8rem calc(2rem + env(safe-area-inset-bottom)); }
+  .mp-body { display: flex; flex-direction: column; height: auto; }
+  .mp-view { height: clamp(420px, 72vh, 820px); flex: none; }
+  .mp-idx { flex: none; max-height: 22rem; }
+  .mp-tools .mini, .mp-it, .mp-open { min-height: 44px; }
+  .mp-tools .mini { min-width: 44px; }
+}
+@media (min-width: 600px) and (max-width: 1099px) {
+  .mp-side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 1rem; align-items: start; }
+  .mp-card { grid-row: 1 / 3; }
+}
+@media (max-width: 599px) { .mp-legend { display: none; } .mp .card-h { flex-wrap: wrap; } }
+
+/*
+   Every tab used to scroll one long page: 4,800px on a quiet day at 3440x1440, 12,000px on a phone on a busy one.
+   Now the home view (the Waiting, Console and Links tabs) keeps Now running, Waiting on you, the KPIs, the working
+   grid and the Services strip, and Status (Today + Services), Threads and Map each get the page to themselves. Today
+   and Threads were full-width rows under the grid in every band, so hiding them moves no other card and every
+   grid-area template above stays as it is (a hidden card leaves a row of height 0, as the hidden Approved card always
+   has). Services stays on home: on a touch screen from 1100px it sits beside the Slots column, and it is one line
+   worth seeing there. html[data-view] comes from index.php ("home") and cp.js (the tabs block); without the attribute
+   the whole page shows, as before. !important: a view's choice beats every card's own display rule. */
+html[data-view="home"] .cr-main :is(#t-status, #t-threads),
+html[data-view="status"] .cr-main :is(#hero, #t-waiting, #t-approved, .cr-kpis, .slots-col, #slots-card, #limits-card, #credit-card,
+                                      #lanes-card, #ledger-card, #fleet-card, #t-console, #t-links, #t-threads),
+html[data-view="threads"] .cr-main :is(#hero, #t-waiting, #t-approved, .cr-kpis, #t-status, #t-services, .slots-col, #slots-card,
+                                       #limits-card, #credit-card, #lanes-card, #ledger-card, #fleet-card, #t-console, #t-links),
+html:is([data-view="map"], [data-view="net"]) .cr-main,
+html:is([data-view="home"], [data-view="status"], [data-view="threads"], [data-view="net"]) .mp-band,
+html:is([data-view="home"], [data-view="status"], [data-view="threads"], [data-view="map"]) .nt-band { display: none !important; }
+/* Status and Threads are one column of full-width cards at every size (no grid areas: Services is two columns wide
+   beside Slots in one band); the cards' own bottom margins (from 600px) or the column gap (phones) space them */
+html:is([data-view="status"], [data-view="threads"]) .cr-main { display: flex; flex-direction: column; }
+html[data-view="threads"] #t-threads { margin-top: 0; }     /* alone on the page: the page's own padding is its top space */
+/* what a hidden view holds still shows on its tab: services down or a silent worker (red), chats to sort (yellow) */
+.badge.bad { background: var(--r); color: #fff; }
+/* phones: three badges inline pushed the six tabs into each other; there they ride the label's top right corner */
+@media (max-width: 599px) {
+  .cr-tabs .badge { position: absolute; top: 0; right: -.7rem; margin: 0; min-width: 1.3em; padding: .1em .25em; font-size: .6rem; line-height: 1.2; text-align: center; }
+}
+
+/* Map: as wide as the grid on the widest band (it stopped at 1720px beside a 3000px grid), and in its own view the
+   plan fills the screen (the 1100px cap left a band of empty page under it at 1440px tall) */
+@media (min-width: 1900px) { .mp-band { max-width: 3000px; padding-left: 2rem; padding-right: 2rem; } }
+html[data-view="map"] .mp-band { padding-top: 1.2rem; padding-bottom: 1.2rem; }
+@media (min-width: 1100px) { html[data-view="map"] .mp-body { height: max(560px, calc(100vh - 11rem)); } }
+@media (max-width: 1099px) { html[data-view="map"] .mp-band { padding-top: .8rem; } }
+/*
+   the thread rows at 40px; the rule above only covered widths under 1100px) */
+@media (pointer: coarse) { .mp-tools .mini, .mp-it, .mp-open { min-height: 44px; } .mp-tools .mini { min-width: 44px; } }
+
+/*
+   filter and Dispatch form, the 'blocked: model offline' line on a queued job and the Selfhosted lane under Slots */
+.mdl { display: inline-block; flex: 0 0 auto; margin-right: .4rem; padding: .12rem .38rem; border: 1px solid var(--line2); border-radius: var(--r6);
+       font: 600 .62rem/1.1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--fg2); vertical-align: .1em; white-space: nowrap; }
+.mdl-opus { color: #c4b5fd; border-color: #c4b5fd55; }
+.mdl-fable { color: #7dd3fc; border-color: #7dd3fc55; }
+.mdl-selfhosted { color: #ff5a36; border-color: #ff5a36; background: #ff5a3614; }
+.nx-r .mdl { margin: 0 0 0 .4rem; }
+.mdl-blk { margin: .2rem 0 0; color: #ff5a36; font: .74rem var(--mono); overflow-wrap: anywhere; }
+.nx li .mdl-blk { grid-column: 2 / -1; margin: 0; }
+.jrow > .mdl-blk { margin: -.35rem 0 .45rem calc(14px + 3.6rem + 1.6rem); }      /* under the title, as .apr */
+@media (max-width: 560px) { .jrow > .mdl-blk { margin-left: calc(12px + 3rem + 1.1rem); } }
+.mdl-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .6rem 1rem; margin: 0 0 .7rem; }
+.mdl-f { display: flex; flex-wrap: wrap; gap: .35rem; }
+.mdl-f .mini[aria-pressed="true"] { color: var(--fg); border-color: var(--fg2); background: #ffffff0d; }
+.mdl-f .mdl-f-obl[aria-pressed="true"] { color: #ff5a36; border-color: #ff5a36; background: #ff5a3614; }
+.dsp { flex: 1 1 22rem; min-width: 0; }
+.dsp > summary { cursor: pointer; font: 600 .78rem var(--cond); text-transform: uppercase; letter-spacing: .04em; color: var(--fg2); padding: .3rem 0; }
+.dsp-f { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .45rem .6rem; align-items: center; margin: .4rem 0; }
+.dsp-f label { font: .78rem var(--mono); color: var(--mut); }
+.dsp-f .dsp-g { align-self: start; padding-top: .35rem; }
+.dsp-f textarea, .dsp-f select { width: 100%; min-width: 0; box-sizing: border-box; background: #0c0c0f; color: var(--fg); border: 1px solid var(--line2);
+                                 border-radius: var(--r6); font: .85rem var(--mono); padding: .4rem .5rem; }
+.dsp-f textarea { resize: vertical; }
+.dsp-f #dsp-go { grid-column: 2; justify-self: start; }
+.dsp .tile-err.ok { color: var(--g); }
+#obl-slot { margin-top: .7rem; }
+.obl-lane { display: flex; align-items: center; gap: .4rem; margin: 0; min-width: 0; font-size: .8rem; }
+.obl-lane .mdl { margin: 0; }
+.obl-lane .obl-q { flex: 0 0 auto; order: 9; }
+.obl-lane .obl-t { flex: 1 1 auto; min-width: 8em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* 1.41: 8em, so the status keeps its room */
+.obl-lane .obl-hb { flex: 0 1 auto; order: 8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* hub 1.41: tok/s · ctx · heartbeat, shrinks first */
+@media (pointer: coarse) { .mdl-f .mini, .dsp-f #dsp-go { min-height: 44px; min-width: 44px; } .dsp-f select { min-height: 44px; } .dsp > summary { min-height: 44px; display: flex; align-items: center; } }

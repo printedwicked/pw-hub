@@ -1,0 +1,8 @@
+{
+  "_comment": "Hub metadata for each role in roles/ (the role files stay plain Claude Code subagents). worker: which worker runs it (your worker.name). binding: always waits for you, never auto-approved or auto-routed. locks: default locks for a job that names none. areas: thread areas the role owns (thread.area). max_parallel: cap on running jobs of this role. checker: read-only reviewer, gets the reserved slot.",
+  "builder":           {"worker": "{WORKER_PC}", "locks": ["repo:src"], "areas": ["website", "scripts"]},
+  "docs-writer":       {"worker": "{WORKER_PC}", "locks": ["repo:docs"], "areas": ["notes"]},
+  "ops":               {"worker": "{WORKER_PC}", "binding": true, "locks": ["host:server"], "areas": ["homelab"]},
+  "verifier":          {"worker": "{WORKER_PC}", "locks": [], "checker": true},
+  "security-reviewer": {"worker": "{WORKER_PC}", "locks": [], "checker": true}
+}

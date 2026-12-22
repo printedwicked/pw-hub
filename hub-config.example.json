@@ -1,0 +1,12 @@
+{
+  "_comment": "Copy to data/hub-config.json (pwhub.py setup writes it for you). Every key is optional; see docs/configuration.md.",
+  "owner": {"name": "Sam", "timezone": "Europe/Berlin"},
+  "hub": {"public_url": "http://127.0.0.1:8789", "bind": "127.0.0.1:8789"},
+  "panel": {"url": "http://127.0.0.1:8790/"},
+  "worker": {"name": "workstation"},
+  "embedder": {"url": ""},
+  "ntfy": {"url": ""},
+  "github": {"repo": "", "default_branch": "main", "automerge": false},
+  "modules": {"chat_sync": false, "infra_gate": false, "inventory": false, "console": false, "evals": false},
+  "demo": false
+}

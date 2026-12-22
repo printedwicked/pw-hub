@@ -1,0 +1,37 @@
+# PW Hub with Docker. Everything listens on this machine only (127.0.0.1) unless you change PWHUB_LISTEN.
+#   docker compose run --rm hub python pwhub.py setup      # once: config, tokens, panel password
+#   docker compose up -d
+# Runs as your own user id so ./data stays yours: export PWHUB_UID=$(id -u) PWHUB_GID=$(id -g) first if yours is not 1000.
+x-hub: &hub
+  build: { context: ., dockerfile: docker/hub.Dockerfile }
+  image: pw-hub:local
+  user: "${PWHUB_UID:-1000}:${PWHUB_GID:-1000}"
+  volumes: [".:/app"]
+  environment:
+    PWH_CONFIG: /app/data/hub-config.json
+    PWH_DB: /app/data/hub.db
+    PWH_DATA_DIR: /app/data
+    PWH_BIND: 0.0.0.0:8789          # inside the container; the host side is 127.0.0.1 below
+  restart: unless-stopped
+
+services:
+  hub:
+    <<: *hub
+    ports: ["${PWHUB_LISTEN:-127.0.0.1}:8789:8789"]
+  runner:
+    <<: *hub
+    command: ["python", "pwhub.py", "runner-loop"]
+    depends_on: [hub]
+  panel:
+    image: php:8.3-cli
+    user: "${PWHUB_UID:-1000}:${PWHUB_GID:-1000}"
+    working_dir: /app/panel
+    command: ["php", "-S", "0.0.0.0:8080", "-t", "/app/panel", "/app/panel/router.php"]
+    environment:
+      PWHUB_PANEL_DATA: /app/data/panel
+      PWHUB_HUB_URL: http://hub:8789
+      PHP_CLI_SERVER_WORKERS: "4"
+    volumes: ["./panel:/app/panel:ro", "./data/panel:/app/data/panel"]
+    ports: ["${PWHUB_LISTEN:-127.0.0.1}:8790:8080"]
+    depends_on: [hub]
+    restart: unless-stopped

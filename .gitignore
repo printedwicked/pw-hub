@@ -1,0 +1,7 @@
+/data/
+/.venv/
+__pycache__/
+*.pyc
+/panel/panel-config.php
+.env
+/.export-stamp

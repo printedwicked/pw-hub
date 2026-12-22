@@ -1,0 +1,36 @@
+/*
+  Net tab styles (net.js): its own view (html[data-view="net"]), outside .cr-main like the Map band; the canvas
+  fills the screen under the header at every width, the Net / Layered toggle and the readout sit over it.
+*/
+.nt-band { max-width: 1720px; margin: 0 auto; padding: 1.2rem 1.5rem 3rem; }
+@media (min-width: 1900px) { .nt-band { max-width: 3000px; padding-left: 2rem; padding-right: 2rem; } }
+@media (max-width: 1099px) { .nt-band { padding-top: .8rem; } }
+@media (max-width: 599px) { .nt-band { padding: .8rem .8rem calc(2rem + env(safe-area-inset-bottom)); } }
+.nt { --acc: #4de3ff; }
+.nt-meta { font-size: .72rem; color: var(--mut); margin: 0; }
+.nt-note { margin: 0 0 .7rem; font-size: .85rem; color: var(--r); }
+.nt-view { position: relative; height: max(460px, calc(100vh - 11rem)); border: 1px solid #0f2a36; border-radius: var(--r6);
+           overflow: hidden; background: #04070d; box-shadow: inset 0 0 40px rgba(77, 227, 255, .05); }
+.nt-cv { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: manipulation; }
+.nt-cv.hov { cursor: pointer; }
+.nt-cv:focus-visible { outline: 2px solid #4de3ff; outline-offset: -2px; }
+.nt-mode { position: absolute; top: 14px; right: 16px; display: flex; border: 1px solid rgba(77, 227, 255, .45); background: rgba(4, 7, 13, .85); }
+.nt-mode button { font: 600 .7rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8fdcf0; background: none;
+                  border: 0; padding: .55rem .85rem; min-height: 32px; cursor: pointer; }
+.nt-mode button + button { border-left: 1px solid rgba(77, 227, 255, .3); }
+.nt-mode button[aria-pressed="true"] { background: rgba(77, 227, 255, .16); color: #eaffff; box-shadow: inset 0 -2px 0 #4de3ff; }
+.nt-mode button:focus-visible { outline: 2px solid #4de3ff; outline-offset: -2px; }
+.nt-read { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: .9rem 1.5rem .8rem;
+           font: .72rem/1.5 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #9fc9d8;
+           background: linear-gradient(to top, rgba(4, 7, 13, .92) 55%, rgba(4, 7, 13, 0)); pointer-events: none; }
+.nt-read b { color: #eaffff; font-weight: 600; }
+.nt-read .nt-id, .nt-read .nt-hint { color: rgba(77, 227, 255, .6); }
+.nt-read a { pointer-events: auto; color: #4de3ff; text-decoration: none; border-bottom: 1px solid rgba(77, 227, 255, .5); margin-left: .4rem; white-space: nowrap; }
+.nt-read a:hover, .nt-read a:focus-visible { color: #eaffff; border-color: #eaffff; }
+/* a phone: the toggle sits under the two heading lines instead of over them */
+@media (max-width: 599px) { .nt-mode { top: 58px; left: 24px; right: auto; } }
+/* touch screens: 44px targets for the toggle and the readout's link */
+@media (pointer: coarse) {
+  .nt-mode button { min-height: 44px; min-width: 44px; }
+  .nt-read a { display: inline-flex; align-items: center; min-height: 44px; }
+}
